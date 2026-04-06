@@ -157,24 +157,39 @@ router.get("/ventas/cumplimiento", requireAuth, async (req, res): Promise<void> 
   }
 
   const anioNum = parseInt(anio, 10);
+  const mesNum = mes ? parseInt(mes, 10) : null;
   const anioAnterior = anioNum - 1;
 
-  // Get actual sales (approved) for the year
-  const actualQuery = db.select({
-    vendedorId: ventasTable.vendedorId,
-    solucionId: ventasTable.solucionId,
-    tipo: ventasTable.tipo,
-    mes: sql<number>`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`,
-    total: sql<number>`COALESCE(SUM(${ventasTable.valorUsd}::numeric), 0)`,
-  }).from(ventasTable)
-    .where(and(
+  const buildConditions = (anioTarget: number) => {
+    const conds: Parameters<typeof and>[0][] = [
       eq(ventasTable.estado, "Aprobado"),
-      sql`EXTRACT(YEAR FROM ${ventasTable.fechaCierre}::date) = ${anioNum}`,
-    ))
-    .groupBy(ventasTable.vendedorId, ventasTable.solucionId, ventasTable.tipo, sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`);
+      sql`EXTRACT(YEAR FROM ${ventasTable.fechaCierre}::date) = ${anioTarget}`,
+    ];
+    if (mesNum) conds.push(sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date) = ${mesNum}`);
+    if (vendedorId) conds.push(eq(ventasTable.vendedorId, parseInt(vendedorId, 10)));
+    if (solucionId) conds.push(eq(ventasTable.solucionId, parseInt(solucionId, 10)));
+    return conds;
+  };
 
   const [actuals, prevYearActuals] = await Promise.all([
-    actualQuery,
+    db.select({
+      vendedorId: ventasTable.vendedorId,
+      vendedorNombre: vendedoresTable.nombre,
+      solucionId: ventasTable.solucionId,
+      solucionNombre: solucionesTable.nombre,
+      tipo: ventasTable.tipo,
+      mes: sql<number>`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`,
+      total: sql<number>`COALESCE(SUM(${ventasTable.valorUsd}::numeric), 0)`,
+    }).from(ventasTable)
+      .leftJoin(vendedoresTable, eq(ventasTable.vendedorId, vendedoresTable.id))
+      .leftJoin(solucionesTable, eq(ventasTable.solucionId, solucionesTable.id))
+      .where(and(...buildConditions(anioNum)))
+      .groupBy(
+        ventasTable.vendedorId, vendedoresTable.nombre,
+        ventasTable.solucionId, solucionesTable.nombre,
+        ventasTable.tipo,
+        sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`,
+      ),
     db.select({
       vendedorId: ventasTable.vendedorId,
       solucionId: ventasTable.solucionId,
@@ -182,14 +197,14 @@ router.get("/ventas/cumplimiento", requireAuth, async (req, res): Promise<void> 
       mes: sql<number>`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`,
       total: sql<number>`COALESCE(SUM(${ventasTable.valorUsd}::numeric), 0)`,
     }).from(ventasTable)
-      .where(and(
-        eq(ventasTable.estado, "Aprobado"),
-        sql`EXTRACT(YEAR FROM ${ventasTable.fechaCierre}::date) = ${anioAnterior}`,
-      ))
-      .groupBy(ventasTable.vendedorId, ventasTable.solucionId, ventasTable.tipo, sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`),
+      .where(and(...buildConditions(anioAnterior)))
+      .groupBy(
+        ventasTable.vendedorId, ventasTable.solucionId,
+        ventasTable.tipo,
+        sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date)`,
+      ),
   ]);
 
-  // Build result combining actuals with budgets
   const results = actuals.map((a) => {
     const prev = prevYearActuals.find(p =>
       p.vendedorId === a.vendedorId && p.solucionId === a.solucionId &&
@@ -199,9 +214,9 @@ router.get("/ventas/cumplimiento", requireAuth, async (req, res): Promise<void> 
     const anioAnteriorVal = Number(prev?.total || 0);
     return {
       vendedorId: a.vendedorId,
-      vendedorNombre: null,
+      vendedorNombre: a.vendedorNombre,
       solucionId: a.solucionId,
-      solucionNombre: null,
+      solucionNombre: a.solucionNombre,
       tipo: a.tipo,
       mes: Number(a.mes),
       actual,

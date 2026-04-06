@@ -1,0 +1,216 @@
+1. Corregir bug en submódulo “Cumplimiento Ventas”
+Problema actual
+En la tabla de Cumplimiento Ventas, las columnas:
+Vendedor
+Solución
+muestran en todos los registros:
+“Total”
+“Todas”
+Esto es incorrecto. Deben mostrar los nombres reales del vendedor y de la solución para cada fila.
+Causa esperada a corregir
+Revisa el endpoint backend que alimenta Cumplimiento Ventas. Actualmente la respuesta está devolviendo vendedorNombre y solucionNombre como null o no está resolviendo correctamente los nombres a partir de vendedorId y solucionId.
+Corrección requerida
+Implementa la corrección de la forma más limpia posible, preferiblemente:
+haciendo JOIN con la tabla de vendedores
+haciendo JOIN con la tabla de soluciones
+devolviendo al frontend:
+vendedorNombre
+solucionNombre
+Regla funcional
+En cada fila de detalle deben verse los nombres reales:
+del vendedor correspondiente
+de la solución correspondiente
+Solo debe mostrarse:
+“Total”
+“Todas”
+si existe una fila de totalización real y explícitamente generada por la lógica del reporte, no como fallback por nombres nulos.
+También revisar
+Verifica si los filtros vendedorId y solucionId del endpoint realmente se están aplicando. Si hoy se leen pero no afectan la consulta, corrígelo.
+2. Redefinir módulo “Resumen > Tablero de Indicadores”
+Quiero reestructurar completamente la vista del tablero.
+2.1 Nueva estructura visual del tablero
+Sección superior fija, antes de cualquier filtro
+La parte superior del tablero debe mostrar únicamente estas dos tarjetas KPI:
+EBITDA del Mes
+Caja Final
+Debajo de esas tarjetas deben ir inmediatamente estas dos gráficas:
+Gráfica mensual de EBITDA
+Gráfica mensual de Flujo de Caja
+Regla importante
+Esta sección superior debe aparecer antes de los filtros de año y mes, porque esos filtros no aplican a esa sección.
+Entonces el orden de la pantalla debe ser:
+Tarjeta EBITDA del Mes
+Tarjeta Caja Final
+Gráfica EBITDA
+Gráfica Flujo de Caja
+Filtros
+Nuevas gráficas de cumplimiento
+Cuadros / tablas de Top Ventas, cuentas por cobrar, etc.
+3. Filtros del Tablero
+3.1 Después de la sección superior, mostrar filtros
+Después de las tarjetas y gráficas superiores, mostrar:
+Filtros de fecha
+Año
+Mes
+Nuevos filtros adicionales
+Vendedor
+Solución
+Categoría de costos
+3.2 Tipo de selección de filtros
+Los filtros de:
+Vendedor
+Solución
+Categoría de costos
+deben permitir:
+seleccionar una opción
+seleccionar varias opciones
+seleccionar todas
+Usar un componente de multiselección con checkboxes o equivalente claro para UX.
+3.3 Regla de acumulación
+Cuando el usuario seleccione varias opciones, el resultado debe ser acumulado.
+Ejemplos:
+si selecciona 2 vendedores, sumar ambos
+si selecciona 3 soluciones, sumar las 3
+si selecciona varias categorías de costos, acumularlas
+4. Nuevas gráficas antes de los cuadros de Top Ventas
+Antes de los cuadros o tablas de Top Ventas, agregar 2 gráficas nuevas:
+4.1 Gráfica de Cumplimiento al Presupuesto de Ventas
+Debe ser una gráfica de barras que compare:
+Ejecutado
+Presupuesto
+4.2 Gráfica de Cumplimiento al Presupuesto de Costos
+Debe ser una gráfica de barras que compare:
+Ejecutado
+Presupuesto
+4.3 Ubicación
+Estas 2 gráficas deben colocarse antes de los cuadros de Top Ventas.
+5. Reglas de aplicación de filtros
+5.1 Filtro de Vendedor
+Debe aplicar a:
+tarjetas de ventas
+tablas o cuadros de cuentas por cobrar
+gráfica de Cumplimiento al Presupuesto de Ventas
+5.2 Filtro de Solución
+Debe aplicar a:
+tarjetas de ventas
+tablas o cuadros de cuentas por cobrar
+gráfica de Cumplimiento al Presupuesto de Ventas
+5.3 Filtro de Categoría de costos
+Debe aplicar únicamente a:
+gráfica de Cumplimiento al Presupuesto de Costos
+5.4 Filtro de fecha (Año y Mes)
+Debe aplicar a:
+gráfica de Cumplimiento al Presupuesto de Ventas
+gráfica de Cumplimiento al Presupuesto de Costos
+5.5 Importante
+Los filtros de:
+año
+mes
+vendedor
+solución
+categoría de costos
+no deben afectar:
+tarjeta EBITDA del Mes
+tarjeta Caja Final
+gráfica EBITDA mensual
+gráfica Flujo de Caja mensual
+Esa sección superior debe mantenerse independiente.
+6. Reglas funcionales de las gráficas nuevas
+6.1 Gráfica de Cumplimiento al Presupuesto de Ventas
+Backend y frontend deben calcular y mostrar:
+Ejecutado: ventas aprobadas del periodo filtrado
+Presupuesto: presupuesto de ventas del periodo filtrado
+Aplicar filtros de:
+año
+mes
+vendedor
+solución
+Si hay varias selecciones
+Acumular los valores.
+6.2 Gráfica de Cumplimiento al Presupuesto de Costos
+Backend y frontend deben calcular y mostrar:
+Ejecutado: costos/gastos del periodo filtrado
+Presupuesto: presupuesto de costos del periodo filtrado
+Aplicar filtros de:
+año
+mes
+categoría de costos
+Si hay varias selecciones
+Acumular los valores.
+7. Cambios técnicos esperados
+7.1 Backend
+Revisa y modifica los endpoints necesarios para:
+corregir Cumplimiento Ventas
+separar claramente:
+datos de cabecera del dashboard
+datos dependientes de filtros
+soportar filtros multiselección para:
+vendedor
+solución
+categoría de costos
+devolver datos agregados correctamente para las nuevas gráficas
+7.2 Frontend
+Reorganiza la vista del dashboard para que:
+la sección superior esté fija antes de filtros
+exista una sección de filtros claramente separada
+las nuevas gráficas de cumplimiento queden antes de Top Ventas
+los filtros multiselección sean usables y claros
+las tarjetas y tablas reaccionen correctamente según las reglas indicadas
+7.3 UX mínima esperada
+no saturar la pantalla
+usar agrupación visual por bloques
+mantener consistencia de espaciado
+mostrar estados vacíos claros si no hay datos
+si se seleccionan múltiples filtros, mostrar chips o resumen de filtros activos
+8. Recomendaciones UX / funcionales a implementar si son viables
+Si es posible, añade estas mejoras:
+8.1 Multiselect claro
+Usar dropdown multiselección con:
+checkbox por opción
+opción “Seleccionar todo”
+contador visible de elementos seleccionados
+8.2 Resumen de filtros activos
+Mostrar debajo de filtros algo como:
+2 vendedores seleccionados
+3 soluciones seleccionadas
+4 categorías seleccionadas
+o chips visibles.
+8.3 Botón “Limpiar filtros”
+Agregar botón para resetear:
+año
+mes
+vendedor
+solución
+categoría de costos
+8.4 Loading states
+Agregar estados de carga al cambiar filtros para evitar sensación de error.
+8.5 Manejo de datos vacíos
+Si no hay datos, mostrar mensaje claro:
+“No hay información para los filtros seleccionados”
+9. Entregable esperado
+Quiero que trabajes en este orden:
+Paso 1
+Muéstrame primero un plan técnico corto con:
+endpoints a modificar
+componentes frontend a modificar
+estrategia para corregir nombres de vendedor y solución en Cumplimiento Ventas
+estrategia para dividir dashboard en sección fija y sección filtrable
+estrategia para implementar filtros multiselección
+Paso 2
+Implementa los cambios
+Paso 3
+Entrégame un resumen con:
+archivos modificados
+lógica corregida
+cómo probar cada cambio
+pendientes, si existieran
+10. Regla final
+Prioriza:
+corrección limpia del bug
+consistencia entre backend y frontend
+claridad visual del tablero
+filtros intuitivos
+agregación correcta de datos
+lógica financiera correcta
+No hagas cambios superficiales.
+Haz cambios reales y verificables en backend, frontend y consultas.

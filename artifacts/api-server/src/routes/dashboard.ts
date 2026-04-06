@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { db, ventasTable, cuentasCobrarTable, cuentasPagarTable, ingresosEgresosTable, clasificacionesTable, tiposFinancierosTable, aplicacionesTable, cierresMensualesTable, presupuestosVentasTable } from "@workspace/db";
-import { eq, and, sql, gte } from "drizzle-orm";
+import { db, ventasTable, cuentasCobrarTable, cuentasPagarTable, ingresosEgresosTable, clasificacionesTable, tiposFinancierosTable, aplicacionesTable, cierresMensualesTable, presupuestosVentasTable, presupuestosCostosTable, vendedoresTable, solucionesTable } from "@workspace/db";
+import { eq, and, sql, gte, inArray } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
 
 const router = Router();
@@ -248,6 +248,76 @@ router.get("/dashboard/top-ventas", requireAuth, async (req, res): Promise<void>
   res.json({
     porVendedor: porVendedor.map(r => ({ vendedorNombre: r.vendedorNombre || "Desconocido", totalActual: Number(r.totalActual), totalPresupuesto: 0 })),
     porSolucion: porSolucion.map(r => ({ solucionNombre: r.solucionNombre || "Desconocido", totalActual: Number(r.totalActual), totalPresupuesto: 0 })),
+  });
+});
+
+router.get("/dashboard/cumplimiento-ventas-chart", requireAuth, async (req, res): Promise<void> => {
+  const { anio, mes, vendedorIds, solucionIds } = req.query as Record<string, string>;
+  if (!anio) { res.status(400).json({ error: "Año requerido" }); return; }
+  const anioNum = parseInt(anio, 10);
+  const mesNum = mes ? parseInt(mes, 10) : null;
+
+  const parsedVendedorIds = vendedorIds ? vendedorIds.split(",").map(Number).filter(Boolean) : [];
+  const parsedSolucionIds = solucionIds ? solucionIds.split(",").map(Number).filter(Boolean) : [];
+
+  const ventasConds: Parameters<typeof and>[0][] = [
+    eq(ventasTable.estado, "Aprobado"),
+    sql`EXTRACT(YEAR FROM ${ventasTable.fechaCierre}::date) = ${anioNum}`,
+  ];
+  if (mesNum) ventasConds.push(sql`EXTRACT(MONTH FROM ${ventasTable.fechaCierre}::date) = ${mesNum}`);
+  if (parsedVendedorIds.length > 0) ventasConds.push(inArray(ventasTable.vendedorId, parsedVendedorIds));
+  if (parsedSolucionIds.length > 0) ventasConds.push(inArray(ventasTable.solucionId, parsedSolucionIds));
+
+  const presupConds: Parameters<typeof and>[0][] = [eq(presupuestosVentasTable.anio, anioNum)];
+  if (mesNum) presupConds.push(eq(presupuestosVentasTable.mes, mesNum));
+  if (parsedVendedorIds.length > 0) presupConds.push(inArray(presupuestosVentasTable.vendedorId, parsedVendedorIds));
+  if (parsedSolucionIds.length > 0) presupConds.push(inArray(presupuestosVentasTable.solucionId, parsedSolucionIds));
+
+  const [ejecutadoRes, presupuestoRes] = await Promise.all([
+    db.select({ total: sql<number>`COALESCE(SUM(${ventasTable.valorUsd}::numeric), 0)` })
+      .from(ventasTable).where(and(...ventasConds)),
+    db.select({ total: sql<number>`COALESCE(SUM(${presupuestosVentasTable.valorPresupuesto}::numeric), 0)` })
+      .from(presupuestosVentasTable).where(and(...presupConds)),
+  ]);
+
+  res.json({
+    ejecutado: Number(ejecutadoRes[0]?.total || 0),
+    presupuesto: Number(presupuestoRes[0]?.total || 0),
+  });
+});
+
+router.get("/dashboard/cumplimiento-costos-chart", requireAuth, async (req, res): Promise<void> => {
+  const { anio, mes, categoriaIds } = req.query as Record<string, string>;
+  if (!anio) { res.status(400).json({ error: "Año requerido" }); return; }
+  const anioNum = parseInt(anio, 10);
+  const mesNum = mes ? parseInt(mes, 10) : null;
+
+  const parsedCategoriaIds = categoriaIds ? categoriaIds.split(",").map(Number).filter(Boolean) : [];
+
+  const egresosConds: Parameters<typeof and>[0][] = [
+    eq(clasificacionesTable.tipo, "Egreso"),
+    eq(ingresosEgresosTable.estado, "Confirmado"),
+    sql`EXTRACT(YEAR FROM ${ingresosEgresosTable.fecha}::date) = ${anioNum}`,
+  ];
+  if (mesNum) egresosConds.push(sql`EXTRACT(MONTH FROM ${ingresosEgresosTable.fecha}::date) = ${mesNum}`);
+  if (parsedCategoriaIds.length > 0) egresosConds.push(inArray(ingresosEgresosTable.categoriaId, parsedCategoriaIds));
+
+  const presupConds: Parameters<typeof and>[0][] = [eq(presupuestosCostosTable.anio, anioNum)];
+  if (mesNum) presupConds.push(eq(presupuestosCostosTable.mes, mesNum));
+  if (parsedCategoriaIds.length > 0) presupConds.push(inArray(presupuestosCostosTable.categoriaId, parsedCategoriaIds));
+
+  const [ejecutadoRes, presupuestoRes] = await Promise.all([
+    db.select({ total: sql<number>`COALESCE(SUM(${ingresosEgresosTable.valorUsd}::numeric), 0)` })
+      .from(ingresosEgresosTable)
+      .leftJoin(clasificacionesTable, eq(ingresosEgresosTable.clasificacionId, clasificacionesTable.id))
+      .where(and(...egresosConds)),
+    db.select({ total: sql<number>`COALESCE(SUM(${presupuestosCostosTable.valorPresupuesto}::numeric), 0)` })
+      .from(presupuestosCostosTable).where(and(...presupConds)),
+  ]);
+
+  res.json({
+    ejecutado: Number(ejecutadoRes[0]?.total || 0),
+    presupuesto: Number(presupuestoRes[0]?.total || 0),
   });
 });
 
