@@ -3,20 +3,45 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Plataforma Financiera API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: usuarios
+    description: User management
+  - name: clientes
+    description: Customer management
+  - name: ventas
+    description: Sales management
+  - name: ingresos-egresos
+    description: Income and expenses
+  - name: cuentas
+    description: Accounts receivable/payable
+  - name: aplicaciones
+    description: Collections and payments application
+  - name: presupuestos
+    description: Budgets
+  - name: reportes
+    description: Financial reports
+  - name: catalogos
+    description: Master catalogs
+  - name: cierres
+    description: Monthly closings
+  - name: importaciones
+    description: CSV bulk imports
+  - name: dashboard
+    description: Dashboard summary data
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +49,1193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Usuario"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # USUARIOS
+  /usuarios:
+    get:
+      operationId: listUsuarios
+      tags: [usuarios]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Usuario"
+    post:
+      operationId: createUsuario
+      tags: [usuarios]
+      summary: Create a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUsuarioBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Usuario"
+
+  /usuarios/{id}:
+    get:
+      operationId: getUsuario
+      tags: [usuarios]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Usuario"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateUsuario
+      tags: [usuarios]
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUsuarioBody"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Usuario"
+
+  # CLIENTES
+  /clientes:
+    get:
+      operationId: listClientes
+      tags: [clientes]
+      summary: List all customers
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+            enum: [Activo, Inactivo]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cliente"
+    post:
+      operationId: createCliente
+      tags: [clientes]
+      summary: Create a new customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateClienteBody"
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+
+  /clientes/{id}:
+    get:
+      operationId: getCliente
+      tags: [clientes]
+      summary: Get customer by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCliente
+      tags: [clientes]
+      summary: Update a customer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateClienteBody"
+      responses:
+        "200":
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cliente"
+
+  # VENTAS
+  /ventas:
+    get:
+      operationId: listVentas
+      tags: [ventas]
+      summary: List sales
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - name: vendedorId
+          in: query
+          schema:
+            type: integer
+        - name: clienteId
+          in: query
+          schema:
+            type: integer
+        - name: anio
+          in: query
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sales
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Venta"
+    post:
+      operationId: createVenta
+      tags: [ventas]
+      summary: Create a new sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVentaBody"
+      responses:
+        "201":
+          description: Sale created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/{id}:
+    get:
+      operationId: getVenta
+      tags: [ventas]
+      summary: Get sale by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sale found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateVenta
+      tags: [ventas]
+      summary: Update a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVentaBody"
+      responses:
+        "200":
+          description: Sale updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/{id}/aprobar:
+    post:
+      operationId: aprobarVenta
+      tags: [ventas]
+      summary: Approve a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sale approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/{id}/rechazar:
+    post:
+      operationId: rechazarVenta
+      tags: [ventas]
+      summary: Reject a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RechazarVentaBody"
+      responses:
+        "200":
+          description: Sale rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/{id}/enviar-aprobacion:
+    post:
+      operationId: enviarVentaAprobacion
+      tags: [ventas]
+      summary: Submit sale for approval
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sale submitted for approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/{id}/anular:
+    post:
+      operationId: anularVenta
+      tags: [ventas]
+      summary: Cancel a sale
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnularBody"
+      responses:
+        "200":
+          description: Sale cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Venta"
+
+  /ventas/cumplimiento:
+    get:
+      operationId: getCumplimientoVentas
+      tags: [ventas]
+      summary: Get sales budget compliance
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+        - name: vendedorId
+          in: query
+          schema:
+            type: integer
+        - name: solucionId
+          in: query
+          schema:
+            type: integer
+        - name: tipo
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Compliance data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CumplimientoVentas"
+
+  # INGRESOS Y EGRESOS
+  /ingresos-egresos:
+    get:
+      operationId: listIngresosEgresos
+      tags: [ingresos-egresos]
+      summary: List income and expenses
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - name: clasificacion
+          in: query
+          schema:
+            type: string
+        - name: anio
+          in: query
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+        - name: ejecutivoId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of income and expenses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IngresoEgreso"
+    post:
+      operationId: createIngresoEgreso
+      tags: [ingresos-egresos]
+      summary: Create income or expense
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIngresoEgresoBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngresoEgreso"
+
+  /ingresos-egresos/{id}:
+    get:
+      operationId: getIngresoEgreso
+      tags: [ingresos-egresos]
+      summary: Get income/expense by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngresoEgreso"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateIngresoEgreso
+      tags: [ingresos-egresos]
+      summary: Update income or expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateIngresoEgresoBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngresoEgreso"
+
+  /ingresos-egresos/{id}/confirmar:
+    post:
+      operationId: confirmarIngresoEgreso
+      tags: [ingresos-egresos]
+      summary: Confirm an income/expense record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngresoEgreso"
+
+  /ingresos-egresos/{id}/anular:
+    post:
+      operationId: anularIngresoEgreso
+      tags: [ingresos-egresos]
+      summary: Cancel an income/expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnularBody"
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngresoEgreso"
+
+  # CUENTAS POR COBRAR
+  /cuentas-cobrar:
+    get:
+      operationId: listCuentasCobrar
+      tags: [cuentas]
+      summary: List accounts receivable
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - name: clienteId
+          in: query
+          schema:
+            type: integer
+        - name: vendedorId
+          in: query
+          schema:
+            type: integer
+        - name: anio
+          in: query
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of AR
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CuentaCobrar"
+
+  # CUENTAS POR PAGAR
+  /cuentas-pagar:
+    get:
+      operationId: listCuentasPagar
+      tags: [cuentas]
+      summary: List accounts payable
+      parameters:
+        - name: estado
+          in: query
+          schema:
+            type: string
+        - name: anio
+          in: query
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of AP
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CuentaPagar"
+
+  # APLICACIONES DE COBROS Y PAGOS
+  /aplicaciones:
+    get:
+      operationId: listAplicaciones
+      tags: [aplicaciones]
+      summary: List collections and payments applications
+      parameters:
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [Cobro, Pago]
+        - name: anio
+          in: query
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Aplicacion"
+    post:
+      operationId: createAplicacion
+      tags: [aplicaciones]
+      summary: Create a collection or payment application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAplicacionBody"
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Aplicacion"
+
+  # PRESUPUESTOS
+  /presupuestos/ventas:
+    get:
+      operationId: listPresupuestosVentas
+      tags: [presupuestos]
+      summary: List sales budgets
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sales budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PresupuestoVenta"
+    post:
+      operationId: upsertPresupuestoVenta
+      tags: [presupuestos]
+      summary: Create or update a sales budget entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertPresupuestoVentaBody"
+      responses:
+        "200":
+          description: Upserted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresupuestoVenta"
+
+  /presupuestos/costos:
+    get:
+      operationId: listPresupuestosCostos
+      tags: [presupuestos]
+      summary: List cost budgets
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cost budgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PresupuestoCosto"
+    post:
+      operationId: upsertPresupuestoCosto
+      tags: [presupuestos]
+      summary: Create or update a cost budget entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertPresupuestoCostoBody"
+      responses:
+        "200":
+          description: Upserted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresupuestoCosto"
+
+  # REPORTES
+  /reportes/pyg:
+    get:
+      operationId: getReportePyG
+      tags: [reportes]
+      summary: Get P&L report
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: P&L report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportePyG"
+
+  /reportes/flujo:
+    get:
+      operationId: getReporteFlujo
+      tags: [reportes]
+      summary: Get cash flow report
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cash flow report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReporteFlujo"
+
+  /reportes/cumplimiento-costos:
+    get:
+      operationId: getCumplimientoCostos
+      tags: [reportes]
+      summary: Get cost budget compliance
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cost compliance data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CumplimientoCostos"
+
+  # CATÁLOGOS
+  /catalogos/vendedores:
+    get:
+      operationId: listVendedores
+      tags: [catalogos]
+      summary: List sellers
+      responses:
+        "200":
+          description: Sellers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vendedor"
+    post:
+      operationId: createVendedor
+      tags: [catalogos]
+      summary: Create a seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVendedorBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vendedor"
+
+  /catalogos/soluciones:
+    get:
+      operationId: listSoluciones
+      tags: [catalogos]
+      summary: List solutions
+      responses:
+        "200":
+          description: Solutions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Solucion"
+
+  /catalogos/ejecutivos:
+    get:
+      operationId: listEjecutivos
+      tags: [catalogos]
+      summary: List finance executives
+      responses:
+        "200":
+          description: Finance executives
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ejecutivo"
+
+  /catalogos/clasificaciones:
+    get:
+      operationId: listClasificaciones
+      tags: [catalogos]
+      summary: List financial classifications
+      responses:
+        "200":
+          description: Classifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Clasificacion"
+
+  /catalogos/tipos:
+    get:
+      operationId: listTipos
+      tags: [catalogos]
+      summary: List financial types
+      parameters:
+        - name: clasificacionId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TipoFinanciero"
+
+  /catalogos/categorias:
+    get:
+      operationId: listCategorias
+      tags: [catalogos]
+      summary: List financial categories
+      parameters:
+        - name: tipoId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Categoria"
+
+  # CIERRES MENSUALES
+  /cierres:
+    get:
+      operationId: listCierres
+      tags: [cierres]
+      summary: List monthly closings
+      responses:
+        "200":
+          description: Closings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CierreMensual"
+
+  /cierres/{anio}/{mes}/cerrar:
+    post:
+      operationId: cerrarMes
+      tags: [cierres]
+      summary: Close a month
+      parameters:
+        - name: anio
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Month closed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CierreMensual"
+
+  /cierres/{anio}/{mes}/reabrir:
+    post:
+      operationId: reabrirMes
+      tags: [cierres]
+      summary: Reopen a closed month
+      parameters:
+        - name: anio
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReopenBody"
+      responses:
+        "200":
+          description: Month reopened
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CierreMensual"
+
+  # IMPORTACIONES
+  /importaciones:
+    get:
+      operationId: listImportaciones
+      tags: [importaciones]
+      summary: List import log
+      responses:
+        "200":
+          description: Import log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Importacion"
+    post:
+      operationId: createImportacion
+      tags: [importaciones]
+      summary: Import CSV data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateImportacionBody"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportacionResult"
+
+  # DASHBOARD
+  /dashboard/resumen:
+    get:
+      operationId: getDashboardResumen
+      tags: [dashboard]
+      summary: Get dashboard summary KPIs
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResumen"
+
+  /dashboard/ebitda-mensual:
+    get:
+      operationId: getEbitdaMensual
+      tags: [dashboard]
+      summary: Get monthly EBITDA chart data
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monthly EBITDA
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EbitdaMensualItem"
+
+  /dashboard/flujo-mensual:
+    get:
+      operationId: getFlujoMensual
+      tags: [dashboard]
+      summary: Get monthly cash flow chart data
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monthly cash flow
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlujoMensualItem"
+
+  /dashboard/top-ventas:
+    get:
+      operationId: getTopVentas
+      tags: [dashboard]
+      summary: Get top sales by vendor and solution
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: mes
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top sales
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopVentas"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1243,1002 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        usuario:
+          $ref: "#/components/schemas/Usuario"
+        token:
+          type: string
+      required: [usuario, token]
+
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        nombre:
+          type: string
+        rol:
+          type: string
+          enum: [Vendedor, EjecutivoFinanzas, DireccionFinanzas, Administrador]
+        activo:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, email, nombre, rol, activo, createdAt]
+
+    CreateUsuarioBody:
+      type: object
+      properties:
+        email:
+          type: string
+        nombre:
+          type: string
+        password:
+          type: string
+        rol:
+          type: string
+          enum: [Vendedor, EjecutivoFinanzas, DireccionFinanzas, Administrador]
+      required: [email, nombre, password, rol]
+
+    UpdateUsuarioBody:
+      type: object
+      properties:
+        email:
+          type: string
+        nombre:
+          type: string
+        rol:
+          type: string
+          enum: [Vendedor, EjecutivoFinanzas, DireccionFinanzas, Administrador]
+        activo:
+          type: boolean
+        password:
+          type: string
+
+    Cliente:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombreComercial:
+          type: string
+        razonSocial:
+          type: ["string", "null"]
+        ruc:
+          type: ["string", "null"]
+        pais:
+          type: ["string", "null"]
+        ciudad:
+          type: ["string", "null"]
+        direccion:
+          type: ["string", "null"]
+        contactoPrincipal:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        telefono:
+          type: ["string", "null"]
+        estado:
+          type: string
+          enum: [Activo, Inactivo]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, nombreComercial, estado, createdAt]
+
+    CreateClienteBody:
+      type: object
+      properties:
+        nombreComercial:
+          type: string
+        razonSocial:
+          type: ["string", "null"]
+        ruc:
+          type: ["string", "null"]
+        pais:
+          type: ["string", "null"]
+        ciudad:
+          type: ["string", "null"]
+        direccion:
+          type: ["string", "null"]
+        contactoPrincipal:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        telefono:
+          type: ["string", "null"]
+        estado:
+          type: string
+          enum: [Activo, Inactivo]
+          default: Activo
+      required: [nombreComercial]
+
+    UpdateClienteBody:
+      type: object
+      properties:
+        nombreComercial:
+          type: string
+        razonSocial:
+          type: ["string", "null"]
+        ruc:
+          type: ["string", "null"]
+        pais:
+          type: ["string", "null"]
+        ciudad:
+          type: ["string", "null"]
+        direccion:
+          type: ["string", "null"]
+        contactoPrincipal:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        telefono:
+          type: ["string", "null"]
+        estado:
+          type: string
+          enum: [Activo, Inactivo]
+
+    Venta:
+      type: object
+      properties:
+        id:
+          type: integer
+        vendedorId:
+          type: integer
+        vendedorNombre:
+          type: ["string", "null"]
+        clienteId:
+          type: integer
+        clienteNombre:
+          type: ["string", "null"]
+        tipo:
+          type: string
+          enum: [Proyecto, Soporte]
+        solucionId:
+          type: integer
+        solucionNombre:
+          type: ["string", "null"]
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        fechaCierre:
+          type: string
+          format: date
+        fechaArranque:
+          type: ["string", "null"]
+          format: date
+        estado:
+          type: string
+          enum: [Borrador, PendienteAprobacion, Aprobado, Rechazado, Anulado]
+        comentarioRechazo:
+          type: ["string", "null"]
+        aprobadoPor:
+          type: ["integer", "null"]
+        fechaAprobacion:
+          type: ["string", "null"]
+          format: date-time
+        creadoPor:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, vendedorId, clienteId, tipo, solucionId, valorUsd, condicionPago, fechaCierre, estado, creadoPor, createdAt, updatedAt]
+
+    CreateVentaBody:
+      type: object
+      properties:
+        vendedorId:
+          type: integer
+        clienteId:
+          type: integer
+        tipo:
+          type: string
+          enum: [Proyecto, Soporte]
+        solucionId:
+          type: integer
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        fechaCierre:
+          type: string
+          format: date
+        fechaArranque:
+          type: ["string", "null"]
+          format: date
+      required: [vendedorId, clienteId, tipo, solucionId, valorUsd, condicionPago, fechaCierre]
+
+    UpdateVentaBody:
+      type: object
+      properties:
+        vendedorId:
+          type: integer
+        clienteId:
+          type: integer
+        tipo:
+          type: string
+          enum: [Proyecto, Soporte]
+        solucionId:
+          type: integer
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        fechaCierre:
+          type: string
+          format: date
+        fechaArranque:
+          type: ["string", "null"]
+          format: date
+
+    RechazarVentaBody:
+      type: object
+      properties:
+        comentario:
+          type: string
+      required: [comentario]
+
+    AnularBody:
+      type: object
+      properties:
+        motivo:
+          type: string
+      required: [motivo]
+
+    ReopenBody:
+      type: object
+      properties:
+        motivo:
+          type: string
+      required: [motivo]
+
+    CumplimientoVentas:
+      type: object
+      properties:
+        vendedorId:
+          type: ["integer", "null"]
+        vendedorNombre:
+          type: ["string", "null"]
+        solucionId:
+          type: ["integer", "null"]
+        solucionNombre:
+          type: ["string", "null"]
+        tipo:
+          type: ["string", "null"]
+        mes:
+          type: ["integer", "null"]
+        actual:
+          type: number
+        presupuesto:
+          type: number
+        variacionAbsoluta:
+          type: number
+        variacionPct:
+          type: ["number", "null"]
+        anioAnterior:
+          type: number
+        variacionVsAnioAnterior:
+          type: number
+        variacionPctAnioAnterior:
+          type: ["number", "null"]
+      required: [actual, presupuesto, variacionAbsoluta, anioAnterior, variacionVsAnioAnterior]
+
+    IngresoEgreso:
+      type: object
+      properties:
+        id:
+          type: integer
+        ejecutivoId:
+          type: ["integer", "null"]
+        ejecutivoNombre:
+          type: ["string", "null"]
+        fecha:
+          type: string
+          format: date
+        clasificacionId:
+          type: integer
+        clasificacionNombre:
+          type: ["string", "null"]
+        tipoId:
+          type: integer
+        tipoNombre:
+          type: ["string", "null"]
+        categoriaId:
+          type: integer
+        categoriaNombre:
+          type: ["string", "null"]
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        estado:
+          type: string
+          enum: [Registrado, Confirmado, Anulado]
+        descripcion:
+          type: ["string", "null"]
+        creadoPor:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, fecha, clasificacionId, tipoId, categoriaId, valorUsd, condicionPago, estado, creadoPor, createdAt, updatedAt]
+
+    CreateIngresoEgresoBody:
+      type: object
+      properties:
+        ejecutivoId:
+          type: ["integer", "null"]
+        fecha:
+          type: string
+          format: date
+        clasificacionId:
+          type: integer
+        tipoId:
+          type: integer
+        categoriaId:
+          type: integer
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        descripcion:
+          type: ["string", "null"]
+      required: [fecha, clasificacionId, tipoId, categoriaId, valorUsd, condicionPago]
+
+    UpdateIngresoEgresoBody:
+      type: object
+      properties:
+        ejecutivoId:
+          type: ["integer", "null"]
+        fecha:
+          type: string
+          format: date
+        clasificacionId:
+          type: integer
+        tipoId:
+          type: integer
+        categoriaId:
+          type: integer
+        valorUsd:
+          type: number
+        condicionPago:
+          type: string
+          enum: [Contado, Diferido]
+        plazoMeses:
+          type: ["integer", "null"]
+        descripcion:
+          type: ["string", "null"]
+
+    CuentaCobrar:
+      type: object
+      properties:
+        id:
+          type: integer
+        documentoOrigen:
+          type: string
+        documentoOrigenId:
+          type: integer
+        clienteId:
+          type: ["integer", "null"]
+        clienteNombre:
+          type: ["string", "null"]
+        vendedorId:
+          type: ["integer", "null"]
+        vendedorNombre:
+          type: ["string", "null"]
+        solucionId:
+          type: ["integer", "null"]
+        solucionNombre:
+          type: ["string", "null"]
+        fechaEmision:
+          type: string
+          format: date
+        fechaVencimiento:
+          type: string
+          format: date
+        montoCuota:
+          type: number
+        saldoPendiente:
+          type: number
+        estado:
+          type: string
+          enum: [Pendiente, ParcialmenteCobrado, Cobrado, Vencido, Anulado]
+        numeroCuota:
+          type: ["integer", "null"]
+        totalCuotas:
+          type: ["integer", "null"]
+      required: [id, documentoOrigen, documentoOrigenId, fechaEmision, fechaVencimiento, montoCuota, saldoPendiente, estado]
+
+    CuentaPagar:
+      type: object
+      properties:
+        id:
+          type: integer
+        documentoOrigen:
+          type: string
+        documentoOrigenId:
+          type: integer
+        proveedorConcepto:
+          type: string
+        categoriaId:
+          type: ["integer", "null"]
+        categoriaNombre:
+          type: ["string", "null"]
+        fechaEmision:
+          type: string
+          format: date
+        fechaVencimiento:
+          type: string
+          format: date
+        montoCuota:
+          type: number
+        saldoPendiente:
+          type: number
+        estado:
+          type: string
+          enum: [Pendiente, ParcialmentePagado, Pagado, Vencido, Anulado]
+        numeroCuota:
+          type: ["integer", "null"]
+        totalCuotas:
+          type: ["integer", "null"]
+      required: [id, documentoOrigen, documentoOrigenId, proveedorConcepto, fechaEmision, fechaVencimiento, montoCuota, saldoPendiente, estado]
+
+    Aplicacion:
+      type: object
+      properties:
+        id:
+          type: integer
+        tipo:
+          type: string
+          enum: [Cobro, Pago]
+        fechaAplicacion:
+          type: string
+          format: date
+        cuentaId:
+          type: integer
+        documentoOrigen:
+          type: ["string", "null"]
+        contraparteNombre:
+          type: ["string", "null"]
+        montoPendiente:
+          type: number
+        montoAplicado:
+          type: number
+        metodo:
+          type: string
+          enum: [Transferencia, Efectivo, Cheque, Otro]
+        referencia:
+          type: ["string", "null"]
+        creadoPor:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, tipo, fechaAplicacion, cuentaId, montoPendiente, montoAplicado, metodo, creadoPor, createdAt]
+
+    CreateAplicacionBody:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum: [Cobro, Pago]
+        fechaAplicacion:
+          type: string
+          format: date
+        cuentaId:
+          type: integer
+        montoAplicado:
+          type: number
+        metodo:
+          type: string
+          enum: [Transferencia, Efectivo, Cheque, Otro]
+        referencia:
+          type: ["string", "null"]
+      required: [tipo, fechaAplicacion, cuentaId, montoAplicado, metodo]
+
+    PresupuestoVenta:
+      type: object
+      properties:
+        id:
+          type: integer
+        anio:
+          type: integer
+        mes:
+          type: integer
+        vendedorId:
+          type: ["integer", "null"]
+        solucionId:
+          type: ["integer", "null"]
+        tipo:
+          type: ["string", "null"]
+        valorPresupuesto:
+          type: number
+      required: [id, anio, mes, valorPresupuesto]
+
+    UpsertPresupuestoVentaBody:
+      type: object
+      properties:
+        anio:
+          type: integer
+        mes:
+          type: integer
+        vendedorId:
+          type: ["integer", "null"]
+        solucionId:
+          type: ["integer", "null"]
+        tipo:
+          type: ["string", "null"]
+        valorPresupuesto:
+          type: number
+      required: [anio, mes, valorPresupuesto]
+
+    PresupuestoCosto:
+      type: object
+      properties:
+        id:
+          type: integer
+        anio:
+          type: integer
+        mes:
+          type: integer
+        categoriaId:
+          type: ["integer", "null"]
+        tipoId:
+          type: ["integer", "null"]
+        valorPresupuesto:
+          type: number
+      required: [id, anio, mes, valorPresupuesto]
+
+    UpsertPresupuestoCostoBody:
+      type: object
+      properties:
+        anio:
+          type: integer
+        mes:
+          type: integer
+        categoriaId:
+          type: ["integer", "null"]
+        tipoId:
+          type: ["integer", "null"]
+        valorPresupuesto:
+          type: number
+      required: [anio, mes, valorPresupuesto]
+
+    ReportePyGLinea:
+      type: object
+      properties:
+        concepto:
+          type: string
+        actual:
+          type: number
+        presupuesto:
+          type: number
+        variacionAbsoluta:
+          type: number
+        variacionPct:
+          type: ["number", "null"]
+        anioAnterior:
+          type: number
+        variacionVsAnioAnterior:
+          type: number
+        variacionPctAnioAnterior:
+          type: ["number", "null"]
+        esFavorable:
+          type: ["boolean", "null"]
+      required: [concepto, actual, presupuesto, variacionAbsoluta, anioAnterior, variacionVsAnioAnterior]
+
+    ReportePyG:
+      type: object
+      properties:
+        anio:
+          type: integer
+        mes:
+          type: integer
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReportePyGLinea"
+        ventasBrutas:
+          type: number
+        descuentos:
+          type: number
+        ventasNetas:
+          type: number
+        costosDirectos:
+          type: number
+        margenBruto:
+          type: number
+        ebitda:
+          type: number
+        impuestos:
+          type: number
+        gastosFinancieros:
+          type: number
+        utilidadNeta:
+          type: number
+      required: [anio, mes, lineas, ventasBrutas, descuentos, ventasNetas, costosDirectos, margenBruto, ebitda, impuestos, gastosFinancieros, utilidadNeta]
+
+    ReporteFlujoLinea:
+      type: object
+      properties:
+        concepto:
+          type: string
+        valor:
+          type: number
+        esProyeccion:
+          type: boolean
+      required: [concepto, valor, esProyeccion]
+
+    ReporteFlujo:
+      type: object
+      properties:
+        anio:
+          type: integer
+        mes:
+          type: integer
+        lineas:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReporteFlujoLinea"
+        ebitda:
+          type: number
+        varCuentasCobrar:
+          type: number
+        varCuentasPagar:
+          type: number
+        varDiferidos:
+          type: number
+        capex:
+          type: number
+        inversionesFinancieras:
+          type: number
+        aportesCapital:
+          type: number
+        prestamosRecibidos:
+          type: number
+        pagoDeuda:
+          type: number
+        interesesPagados:
+          type: number
+        dividendos:
+          type: number
+        cajaInicial:
+          type: number
+        cajaFinal:
+          type: number
+      required: [anio, mes, lineas, ebitda, varCuentasCobrar, varCuentasPagar, varDiferidos, capex, inversionesFinancieras, aportesCapital, prestamosRecibidos, pagoDeuda, interesesPagados, dividendos, cajaInicial, cajaFinal]
+
+    CumplimientoCostos:
+      type: object
+      properties:
+        categoriaId:
+          type: ["integer", "null"]
+        categoriaNombre:
+          type: ["string", "null"]
+        tipoId:
+          type: ["integer", "null"]
+        tipoNombre:
+          type: ["string", "null"]
+        mes:
+          type: ["integer", "null"]
+        actual:
+          type: number
+        presupuesto:
+          type: number
+        variacionAbsoluta:
+          type: number
+        variacionPct:
+          type: ["number", "null"]
+        anioAnterior:
+          type: number
+        variacionVsAnioAnterior:
+          type: number
+        variacionPctAnioAnterior:
+          type: ["number", "null"]
+      required: [actual, presupuesto, variacionAbsoluta, anioAnterior, variacionVsAnioAnterior]
+
+    Vendedor:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        activo:
+          type: boolean
+      required: [id, nombre, activo]
+
+    CreateVendedorBody:
+      type: object
+      properties:
+        nombre:
+          type: string
+        activo:
+          type: boolean
+      required: [nombre]
+
+    Solucion:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        activo:
+          type: boolean
+      required: [id, nombre, activo]
+
+    Ejecutivo:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        activo:
+          type: boolean
+      required: [id, nombre, activo]
+
+    Clasificacion:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        tipo:
+          type: string
+          enum: [Ingreso, Egreso]
+      required: [id, nombre, tipo]
+
+    TipoFinanciero:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        clasificacionId:
+          type: integer
+        clasificacionNombre:
+          type: ["string", "null"]
+      required: [id, nombre, clasificacionId]
+
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        tipoId:
+          type: integer
+        tipoNombre:
+          type: ["string", "null"]
+        clasificacionNombre:
+          type: ["string", "null"]
+      required: [id, nombre, tipoId]
+
+    CierreMensual:
+      type: object
+      properties:
+        id:
+          type: integer
+        anio:
+          type: integer
+        mes:
+          type: integer
+        cerrado:
+          type: boolean
+        cerradoPor:
+          type: ["integer", "null"]
+        fechaCierre:
+          type: ["string", "null"]
+          format: date-time
+        reabiertoPor:
+          type: ["integer", "null"]
+        fechaReapertura:
+          type: ["string", "null"]
+          format: date-time
+        motivoReapertura:
+          type: ["string", "null"]
+      required: [id, anio, mes, cerrado]
+
+    Importacion:
+      type: object
+      properties:
+        id:
+          type: integer
+        usuario:
+          type: string
+        fechaHora:
+          type: string
+          format: date-time
+        tipoArchivo:
+          type: string
+        nombreArchivo:
+          type: string
+        totalProcesado:
+          type: integer
+        exitosos:
+          type: integer
+        errores:
+          type: integer
+        detalleErrores:
+          type: ["string", "null"]
+      required: [id, usuario, fechaHora, tipoArchivo, nombreArchivo, totalProcesado, exitosos, errores]
+
+    CreateImportacionBody:
+      type: object
+      properties:
+        tipoArchivo:
+          type: string
+          enum: [Clientes, Ventas, IngresosEgresos, PresupuestoVentas, PresupuestoCostos, Aplicaciones]
+        nombreArchivo:
+          type: string
+        datos:
+          type: array
+          items:
+            type: object
+      required: [tipoArchivo, nombreArchivo, datos]
+
+    ImportacionResult:
+      type: object
+      properties:
+        importacionId:
+          type: integer
+        totalProcesado:
+          type: integer
+        exitosos:
+          type: integer
+        errores:
+          type: integer
+        detalleErrores:
+          type: array
+          items:
+            type: object
+            properties:
+              fila:
+                type: integer
+              error:
+                type: string
+            required: [fila, error]
+      required: [importacionId, totalProcesado, exitosos, errores, detalleErrores]
+
+    DashboardResumen:
+      type: object
+      properties:
+        ventasMes:
+          type: number
+        presupuestoVentasMes:
+          type: number
+        cxcTotal:
+          type: number
+        cxpTotal:
+          type: number
+        ebitdaMes:
+          type: number
+        cajaMes:
+          type: number
+        ventasPendientesAprobacion:
+          type: integer
+        mesesCerrados:
+          type: integer
+      required: [ventasMes, presupuestoVentasMes, cxcTotal, cxpTotal, ebitdaMes, cajaMes, ventasPendientesAprobacion, mesesCerrados]
+
+    EbitdaMensualItem:
+      type: object
+      properties:
+        mes:
+          type: integer
+        mesNombre:
+          type: string
+        ejecutado:
+          type: number
+        proyectado:
+          type: number
+        presupuesto:
+          type: number
+        anioAnterior:
+          type: number
+        esProyeccion:
+          type: boolean
+      required: [mes, mesNombre, ejecutado, proyectado, presupuesto, anioAnterior, esProyeccion]
+
+    FlujoMensualItem:
+      type: object
+      properties:
+        mes:
+          type: integer
+        mesNombre:
+          type: string
+        ejecutado:
+          type: number
+        proyectado:
+          type: number
+        anioAnterior:
+          type: number
+        esProyeccion:
+          type: boolean
+      required: [mes, mesNombre, ejecutado, proyectado, anioAnterior, esProyeccion]
+
+    TopVentas:
+      type: object
+      properties:
+        porVendedor:
+          type: array
+          items:
+            type: object
+            properties:
+              vendedorNombre:
+                type: string
+              totalActual:
+                type: number
+              totalPresupuesto:
+                type: number
+            required: [vendedorNombre, totalActual, totalPresupuesto]
+        porSolucion:
+          type: array
+          items:
+            type: object
+            properties:
+              solucionNombre:
+                type: string
+              totalActual:
+                type: number
+              totalPresupuesto:
+                type: number
+            required: [solucionNombre, totalActual, totalPresupuesto]
+      required: [porVendedor, porSolucion]

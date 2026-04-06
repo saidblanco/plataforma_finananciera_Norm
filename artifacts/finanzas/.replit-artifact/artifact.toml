@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Plataforma Financiera"
+version = "1.0.0"
+id = "artifacts/finanzas"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18297
+
+[services.development]
+run = "pnpm --filter @workspace/finanzas run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/finanzas", "run", "build" ]
+publicDir = "artifacts/finanzas/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18297"
+BASE_PATH = "/"

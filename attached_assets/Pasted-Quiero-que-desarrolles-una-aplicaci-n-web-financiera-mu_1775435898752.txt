@@ -1,0 +1,709 @@
+Quiero que desarrolles una aplicación web financiera multiusuario, en español, para una empresa consultora implementadora de soluciones Oracle. La app debe ser funcional, consistente, con buena UX, persistencia en base de datos y actualizaciones en tiempo real entre sesiones de usuarios.
+1. Objetivo general
+Construir una plataforma financiera online que permita:
+registrar ventas,
+registrar ingresos y egresos,
+administrar clientes,
+registrar cobros y pagos,
+cargar información mediante archivos CSV,
+generar reportes financieros gerenciales,
+mostrar un tablero resumen con indicadores clave.
+La aplicación debe ser multiusuario, con autenticación, roles y permisos.
+Los cambios hechos por un usuario deben reflejarse para los demás usuarios conectados.
+2. Requisitos técnicos obligatorios
+Quiero que propongas y desarrolles una solución completa con estas condiciones:
+Frontend moderno, limpio y responsive
+Backend robusto
+Base de datos relacional
+Actualización en tiempo real entre sesiones
+Validaciones en frontend y backend
+Manejo de errores claro
+Código ordenado, modular y mantenible
+Datos persistentes
+Interfaz en español
+Diseño profesional con sidebar y navegación por módulos
+3. Stack recomendado
+Si no hay restricción técnica, usa esta arquitectura:
+Frontend: React + TypeScript
+UI: Tailwind CSS + componentes limpios
+Backend: Node.js + Express o framework equivalente sólido
+Base de datos: PostgreSQL
+ORM: Prisma
+Tiempo real: WebSockets o mecanismo equivalente
+Autenticación: login con email/usuario y contraseña encriptada
+Carga CSV: parser robusto con validación
+Gráficas: librería moderna y clara
+Fechas: manejo consistente de zonas horarias y formato día/mes/año
+Si ves una mejor alternativa dentro de Replit, puedes usarla, pero debes mantener la misma lógica funcional.
+4. Reglas de desarrollo
+Quiero que desarrolles esto como un MVP funcional, pero bien estructurado desde el inicio.
+No generes solo mockups ni pantallas vacías.
+Debe existir:
+navegación real,
+formularios funcionales,
+persistencia en base de datos,
+cálculo real de reportes,
+relaciones entre tablas,
+roles y permisos,
+datos cargados y visibles en UI.
+Si alguna regla es ambigua, toma la decisión más lógica para una plataforma financiera gerencial, pero documenta esa decisión en el código y en un archivo README.
+5. Idioma y UX
+Toda la aplicación debe estar en español:
+Ejemplos:
+Resumen
+Ventas
+Costos y Gastos
+Reportes Financieros
+Cargas Masivas
+Maestro de clientes
+Registro de ventas
+Aplicación de cobros y pagos
+Quiero una experiencia limpia, simple y profesional.
+No sobrecargar la interfaz.
+Priorizar claridad para usuarios no técnicos.
+6. Estructura funcional de la plataforma
+Módulos principales
+La app debe tener un menú principal lateral (sidebar) con esta estructura:
+Módulo 1: Resumen
+Submódulos o vistas:
+Tablero de indicadores
+Módulo 2: Ventas
+Submódulos:
+Maestro de clientes
+Registro de ventas
+Cumplimiento a presupuesto de ventas
+Módulo 3: Costos y Gastos
+Submódulos:
+Registro de ingresos y egresos
+Aplicación de cobros y pagos
+Cumplimiento a presupuesto de COGS
+Módulo 4: Reportes Financieros
+Submódulos:
+P&G
+Reporte de Flujo
+Módulo 5: Cargas Masivas
+Submódulos:
+Importación de clientes
+Importación de ventas
+Importación de ingresos y egresos
+Importación de presupuestos
+Importación de aplicaciones de cobro/pago
+Bitácora de importaciones
+7. Roles y permisos
+Rol 1: Vendedor
+Puede:
+crear ventas
+editar sus ventas si no han sido aprobadas
+ver cumplimiento de presupuesto de ventas, si tiene permiso
+No puede:
+aprobar ventas
+cerrar meses
+editar reportes financieros
+administrar catálogos
+Rol 2: Ejecutivo de Finanzas
+Puede:
+registrar ingresos y egresos
+registrar cobros y pagos
+consultar reportes
+consultar cartera
+cargar archivos CSV, si se le habilita
+No puede:
+aprobar ventas, salvo que también tenga rol financiero superior
+cerrar o reabrir meses, salvo permiso especial
+Rol 3: Dirección de Finanzas
+Puede:
+aprobar o rechazar ventas
+ver todos los módulos
+cerrar y reabrir meses
+administrar presupuestos
+ver reportes completos
+exportar información
+revisar bitácoras
+Rol 4: Administrador
+Puede:
+crear usuarios
+editar usuarios
+asignar roles
+mantener catálogos maestros
+acceder a toda la configuración del sistema
+Implementa control real de permisos tanto en frontend como en backend.
+8. Auditoría obligatoria
+Todo registro importante debe guardar:
+id único
+usuario creador
+fecha y hora de creación
+usuario editor
+fecha y hora de última edición
+estado
+usuario aprobador, si aplica
+fecha y hora de aprobación, si aplica
+comentario de rechazo, si aplica
+No permitir eliminación física de registros que afecten reportes.
+Usar anulación lógica cuando corresponda.
+9. Cierre mensual
+Debe existir lógica de cierre mensual.
+Reglas:
+un mes puede marcarse como cerrado
+si está cerrado, no se pueden modificar registros de ese mes
+solo Dirección de Finanzas puede reabrirlo
+la reapertura debe quedar auditada
+Los periodos anteriores se consideran ejecutados/cierre.
+Los periodos futuros se consideran proyección.
+10. Catálogos maestros
+10.1 Vendedores
+Valores iniciales:
+J. Miño
+J. Vega
+M. Gonzalez
+10.2 Soluciones
+Valores iniciales:
+Eloqua
+Incentivos
+Responsys
+10.3 Ejecutivos de finanzas
+Valores iniciales:
+N. Sarabia
+J. Perez
+S. Rodriguez
+10.4 Condiciones de pago
+Contado
+Diferido
+10.5 Plazos permitidos
+Solo si la condición es diferido:
+3
+6
+9
+12
+15
+18 meses
+10.6 Catálogo financiero dependiente
+Debe existir un catálogo jerárquico:
+Clasificación
+Tipo
+Categoría
+Relación obligatoria:
+el Tipo depende de la Clasificación
+la Categoría depende del Tipo
+Estructura inicial del catálogo
+Ingreso
+Aportes de capital
+Aportes de capital
+Préstamos recibidos
+Préstamos recibidos
+Egreso
+CAPEX
+CAPEX
+Dividendos
+Dividendos
+Gastos Financieros
+Gastos Financieros
+Impuestos
+Impuestos
+Intereses Pagados
+Intereses Pagados
+Inversiones financieras
+Inversiones financieras
+Pago de Deuda
+Pago de Deuda
+Otros Gastos
+Apostilla
+Calificación proveedores
+Despensa
+Donativo
+Mantenimiento
+Mensajería
+Movilización
+Papelería
+Teléfono
+Viajes
+Personal
+Aguinaldo Administrativo
+Aguinaldo Comercial
+Aguinaldo Proyectos
+Bonos Administrativo
+Bonos Comercial
+Bonos Proyectos
+Capacitaciones
+Clima laboral
+Comisiones
+Finiquito
+Sueldos Administrativo
+Sueldos Comercial
+Sueldos Proyectos
+Propaganda y publicidad
+Atenciones
+Material POP
+Participación eventos
+Renta y arrendamientos
+Alquiler de equipos
+Arrendamientos
+Leasing/tenencia/revisión
+Mobiliario
+Servicios y Suscripciones
+Consultoría
+Legal
+Software
+No duplicar “Dividendos” dentro de Otros Gastos.
+Normalizar catálogos para evitar inconsistencias.
+11. Módulo Ventas
+11.1 Maestro de clientes
+Crear una pantalla CRUD para clientes.
+Campos:
+id
+nombre comercial
+razón social
+RUC o identificación fiscal
+país
+ciudad
+dirección
+contacto principal
+correo electrónico
+teléfono
+estado (Activo / Inactivo)
+Reglas:
+nombre comercial obligatorio
+evitar duplicados exactos de cliente activo con mismo RUC
+cliente inactivo no puede usarse en nuevas ventas
+clientes históricos deben mantenerse vinculados a registros viejos
+11.2 Registro de ventas
+Campos:
+vendedor
+cliente
+tipo: Proyecto / Soporte
+solución: Eloqua / Incentivos / Responsys
+valor USD
+condición de pago: Contado / Diferido
+plazo: solo habilitado si es Diferido
+fecha de cierre de venta
+fecha de arranque de proyecto
+Estados de la venta:
+Borrador
+Pendiente de aprobación
+Aprobado
+Rechazado
+Anulado
+Reglas:
+solo ventas aprobadas afectan reportes
+si es contado, plazo queda vacío
+si es diferido, plazo es obligatorio
+valor > 0
+fecha de arranque puede ser igual o posterior a la fecha de cierre
+no permitir ventas sin cliente
+11.3 Lógica financiera de ventas
+Venta contado
+al aprobarse, se reconoce completa en el mes de cierre
+genera cobro automático en la misma fecha
+impacta ventas del P&G
+impacta flujo ejecutado
+Venta diferida
+al aprobarse, genera calendario automático de cobranza en cuotas mensuales iguales según plazo
+genera cuentas por cobrar
+alimenta reportes y proyecciones según fecha
+Usar distribución en cuotas mensuales iguales, salvo que más adelante se parametrice otra regla.
+11.4 Aprobación
+el vendedor envía a aprobación
+Dirección de Finanzas aprueba o rechaza
+si rechaza, debe registrar comentario obligatorio
+11.5 Cumplimiento a presupuesto de ventas
+Tabla con filtros por:
+año
+mes
+vendedor
+solución
+tipo
+Mostrar:
+actual
+presupuesto
+variación absoluta
+variación %
+año anterior
+variación absoluta vs año anterior
+variación % vs año anterior
+12. Módulo Costos y Gastos
+12.1 Registro de ingresos y egresos
+Campos:
+ejecutivo
+fecha
+clasificación
+tipo
+categoría
+valor USD
+condición de pago
+plazo, si es diferido
+Estados:
+Registrado
+Confirmado
+Anulado
+Reglas:
+tipo depende de clasificación
+categoría depende de tipo
+valor > 0
+si es contado, no usar plazo
+si es diferido, plazo obligatorio
+12.2 Lógica financiera de ingresos y egresos
+Ingreso contado
+impacta caja ejecutada en la fecha del registro
+Egreso contado
+genera pago automático en la fecha del registro
+impacta caja ejecutada inmediatamente
+Ingreso diferido
+genera calendario automático en cuotas mensuales iguales
+Egreso diferido
+genera calendario automático de pagos mensuales iguales
+alimenta cuentas por pagar
+13. Submódulo Aplicación de cobros y pagos
+Debe existir una sola pantalla funcional para ambos casos.
+13.1 Campo principal
+Tipo de aplicación:
+Cobro
+Pago
+13.2 Lógica
+si elige Cobro, mostrar solo cuentas por cobrar pendientes
+si elige Pago, mostrar solo cuentas por pagar pendientes
+13.3 Campos
+tipo de aplicación
+fecha de aplicación
+cliente o proveedor/concepto
+documento origen
+cuota o vencimiento
+monto pendiente
+monto aplicado
+método:
+Transferencia
+Efectivo
+Cheque
+Otro
+referencia / observación
+usuario registrador
+13.4 Reglas
+permitir aplicación parcial
+monto aplicado no puede superar saldo pendiente
+si saldo queda en cero:
+Cobrado, o
+Pagado
+si saldo queda parcial:
+Parcialmente cobrado, o
+Parcialmente pagado
+13.5 Impacto
+Cobro
+disminuye cuentas por cobrar
+aumenta caja ejecutada
+Pago
+disminuye cuentas por pagar
+disminuye caja ejecutada
+No permitir:
+aplicar sobre documentos anulados
+aplicar en meses cerrados
+sobreaplicar saldo
+14. Cuentas por cobrar y por pagar
+14.1 Cuentas por cobrar
+Se generan por:
+ventas aprobadas diferidas
+ingresos diferidos, si aplica
+Campos mínimos:
+id
+documento origen
+cliente
+vendedor
+solución
+fecha de emisión
+fecha de vencimiento
+monto cuota
+saldo pendiente
+estado
+Estados:
+Pendiente
+Parcialmente cobrado
+Cobrado
+Vencido
+Anulado
+14.2 Cuentas por pagar
+Se generan por:
+egresos diferidos
+Campos mínimos:
+id
+documento origen
+proveedor o concepto
+fecha de emisión
+fecha de vencimiento
+monto cuota
+saldo pendiente
+estado
+Estados:
+Pendiente
+Parcialmente pagado
+Pagado
+Vencido
+Anulado
+Para simplificar V1, no crear maestro de proveedores; usar proveedor/concepto como texto libre.
+15. Presupuestos
+15.1 Presupuesto de ventas
+Debe poder cargarse por:
+año
+mes
+vendedor
+solución
+tipo de venta
+valor presupuesto
+15.2 Presupuesto de costos y gastos
+Debe poder cargarse por:
+año
+mes
+tipo
+categoría
+valor presupuesto
+15.3 Reglas
+solo Dirección de Finanzas o Administrador puede editar presupuestos
+debe existir una versión activa por año
+permitir importación CSV
+16. Reportes Financieros
+16.1 P&G
+Pantalla con filtros por mes y año.
+Estructura del P&G
+Ventas Brutas
+(-) Descuentos
+Ventas Netas
+(-) Costos Directos
+= Margen Bruto
+(-) Propaganda y publicidad
+(-) Renta y arrendamientos
+(-) Servicios y Suscripciones
+(-) Personal
+(-) Otros Gastos
+= EBITDA
+(-) Impuestos pagados en el mes
+(-) Gastos Financieros incurridos en el mes
+= Utilidad Neta
+16.2 Reglas del P&G
+Tratar este reporte como P&G gerencial.
+Lógica:
+Ventas Brutas: ventas aprobadas del periodo
+Descuentos: inicialmente en cero, hasta que exista captura específica
+Costos Directos: crear una regla configurable o dejar en cero si aún no existen categorías específicas asignadas
+Gastos operativos: sumar egresos por categorías correspondientes
+EBITDA = Margen Bruto - gastos operativos
+Utilidad Neta = EBITDA - impuestos pagados - gastos financieros
+16.3 Comparativos
+Cada línea debe mostrar:
+actual
+presupuesto
+variación absoluta
+variación %
+año anterior
+variación absoluta vs año anterior
+variación % vs año anterior
+16.4 Semáforo visual
+Verde = favorable
+Rojo = desfavorable
+Regla:
+en ingresos, favorable = incremento
+en gastos, favorable = reducción
+16.5 Reporte de Flujo
+Filtros por mes y año.
+Estructura
+EBITDA
+(-/+) variación en cuentas por cobrar
+(-/+) variación en cuentas por pagar
+(-/+) variación en ingresos o egresos diferidos / anticipos
+(-) CAPEX
+(-) Inversiones financieras
+(+) Aportes de capital
+(+) Préstamos recibidos
+(-) Pago de Deuda
+(-) Intereses Pagados
+(-) Dividendos
+(+) Caja Inicial
+= Caja Final
+16.6 Reglas del flujo
+EBITDA
+Tomado del P&G del mismo periodo
+Variación cuentas por cobrar
+CxC final del periodo menos CxC final del periodo anterior
+Variación cuentas por pagar
+CxP final del periodo menos CxP final del periodo anterior
+Variación diferidos / anticipos
+Saldo final actual menos saldo final del periodo anterior
+Caja inicial
+Se arrastra automáticamente desde la caja final del periodo anterior
+Caja final
+Caja inicial + flujo neto del periodo
+16.7 Separación importante
+Mostrar claramente:
+flujo ejecutado real
+flujo proyectado
+No mezclar cuotas futuras con cobros/pagos ya realizados.
+17. Módulo Resumen
+Crear un tablero con:
+17.1 Gráfica mensual de EBIT
+Mostrar:
+ejecutado
+proyectado
+target
+año anterior
+Diferenciar visualmente ejecutado vs proyectado.
+17.2 Gráfica mensual de flujo de caja
+Mostrar:
+ejecutado
+proyectado
+año anterior si existe
+17.3 Resumen de cuentas por pagar
+Tabla ordenada por vencimiento y monto.
+Campos:
+fecha de vencimiento
+concepto/proveedor
+categoría
+monto total
+saldo pendiente
+días vencidos o días para vencer
+estado
+17.4 Resumen de cuentas por cobrar
+Tabla ordenada por vencimiento y monto.
+Campos:
+cliente
+vendedor
+solución
+fecha de vencimiento
+monto total
+saldo pendiente
+días de cartera
+estado
+17.5 Resumen ventas vs presupuesto vs año anterior
+Con filtros y orden por vendedor y solución.
+17.6 Resumen costos y gastos
+Ordenados por magnitud, comparados contra presupuesto y año anterior.
+18. Cargas masivas por CSV
+18.1 Tipos de carga
+Clientes
+Ventas
+Ingresos y egresos
+Presupuesto de ventas
+Presupuesto de costos y gastos
+Aplicación de cobros y pagos
+18.2 Reglas de importación
+validar columnas obligatorias
+validar catálogos existentes
+rechazar filas con errores
+mostrar error fila por fila
+permitir descarga de plantilla CSV
+mostrar resumen de importación:
+filas leídas
+filas exitosas
+filas con error
+18.3 Bitácora de importaciones
+Registrar:
+usuario
+fecha y hora
+tipo de archivo
+nombre del archivo
+total procesado
+exitosos
+errores
+detalle de errores
+18.4 Reglas por tipo
+Clientes: crear y actualizar
+Ventas: crear únicamente
+Ingresos y egresos: crear únicamente
+Presupuestos: reemplazar o actualizar por periodo
+Cobros y pagos: crear únicamente
+19. Tiempo real
+La app debe actualizar información entre sesiones activas.
+Ejemplos:
+si Finanzas aprueba una venta, debe reflejarse al otro usuario
+si se registra un cobro, debe cambiar cartera y flujo
+si se importa información, debe reflejarse al refrescar o en tiempo real
+20. Base de datos
+Diseña una base de datos relacional normalizada.
+Crea las tablas necesarias para soportar todo lo anterior.
+Como mínimo espero tablas o equivalentes para:
+usuarios
+roles
+permisos
+meses/cierres
+clientes
+vendedores
+soluciones
+ejecutivos_finanzas
+ventas
+aprobaciones_ventas
+ingresos_egresos
+catalogo_clasificacion
+catalogo_tipo
+catalogo_categoria
+cuentas_por_cobrar
+cuentas_por_pagar
+aplicaciones_cobros_pagos
+presupuestos_ventas
+presupuestos_costos_gastos
+importaciones
+detalle_importaciones
+auditoria_eventos
+caja_mensual o estructura equivalente
+Puedes ajustar nombres si la arquitectura lo requiere, pero debes cubrir toda la lógica funcional.
+21. Reglas de validación importantes
+Implementa estas validaciones sí o sí:
+no valores negativos
+no formularios incompletos
+no aprobar ventas con campos faltantes
+no crear plazo si pago es contado
+sí obligar plazo si pago es diferido
+no editar meses cerrados
+no borrar registros históricos que afecten reportes
+no crear ventas sin cliente
+no sobreaplicar cobros o pagos
+no importar filas inválidas
+22. Seguridad
+contraseñas encriptadas
+control de sesión
+autorización por rol
+protección de endpoints
+validación backend obligatoria
+logs o auditoría mínima
+23. Exportación
+Agregar opción de exportar tablas y reportes a:
+Excel o CSV
+PDF, si es viable en la primera versión
+24. Seed inicial
+Cargar datos semilla para:
+roles
+vendedores
+soluciones
+ejecutivos de finanzas
+condiciones de pago
+plazos
+catálogo financiero inicial
+También crear un usuario administrador inicial para pruebas.
+25. Entregables esperados
+Quiero que construyas el proyecto completo dentro de Replit e incluyas:
+código funcional
+estructura clara de carpetas
+base de datos conectada
+migraciones
+datos semilla
+README con instrucciones de ejecución
+explicación breve de decisiones técnicas
+validaciones implementadas
+pantallas navegables y funcionales
+cálculos reales de P&G y flujo
+26. Forma de trabajo
+No generes todo de manera superficial.
+Quiero que construyas la app con enfoque incremental pero usable desde el inicio.
+Orden recomendado de implementación:
+configuración del proyecto
+autenticación y usuarios
+catálogos maestros
+clientes
+ventas
+ingresos y egresos
+cuentas por cobrar y pagar
+cobros y pagos
+presupuestos
+reportes P&G y flujo
+dashboard resumen
+cargas masivas CSV
+exportaciones
+pulido UI/UX
+27. Instrucción final
+Desarrolla una primera versión plenamente funcional, no solo un prototipo visual.
+Si encuentras ambigüedades menores, resuélvelas con criterio financiero gerencial y documenta la decisión.
+Prioriza consistencia de datos, trazabilidad, permisos, cálculos correctos y buena experiencia de usuario.
+Comienza creando la arquitectura del proyecto, el esquema de base de datos y las primeras pantallas funcionales.
