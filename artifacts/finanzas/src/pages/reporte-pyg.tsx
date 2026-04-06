@@ -8,7 +8,7 @@ import { Loader2, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { exportToCSV } from "@/lib/csv";
 
-const SUBTOTALES = ["Ventas Netas", "Margen Bruto", "EBITDA", "Utilidad Neta"];
+const SUBTOTALES = ["Ventas Brutas", "Ventas Netas", "Margen Bruto", "EBITDA", "Utilidad Neta"];
 
 export default function ReportePyG() {
   const [anio, setAnio] = useState(new Date().getFullYear());

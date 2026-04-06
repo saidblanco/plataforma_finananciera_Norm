@@ -135,16 +135,16 @@ router.get("/reportes/pyg", requireAuth, async (req, res): Promise<void> => {
     linea("(-) Descuentos", descuentos, 0, 0, false),
     linea("Ventas Netas", ventasNetas, presupuestoVentas, ventasNetasAnt, true),
     linea("(-) Costos Directos", costosDirectos, 0, 0, false),
-    linea("= Margen Bruto", margenBruto, presupuestoVentas, margenBrutoAnt, true),
+    linea("Margen Bruto", margenBruto, presupuestoVentas, margenBrutoAnt, true),
     linea("(-) Propaganda y publicidad", propagandaPublicidad, 0, propagandaPublicidadAnt, false),
     linea("(-) Renta y arrendamientos", rentaArrendamientos, 0, rentaArrendamientosAnt, false),
     linea("(-) Servicios y Suscripciones", serviciosSuscripciones, 0, serviciosSuscripcionesAnt, false),
     linea("(-) Personal", personal, 0, personalAnt, false),
     linea("(-) Otros Gastos", otrosGastos, 0, otrosGastosAnt, false),
-    linea("= EBITDA", ebitda, 0, ebitdaAnt, true),
+    linea("EBITDA", ebitda, 0, ebitdaAnt, true),
     linea("(-) Impuestos", impuestos, 0, impuestosAnt, false),
     linea("(-) Gastos Financieros", gastosFinancieros, 0, gastosFinancierosAnt, false),
-    linea("= Utilidad Neta", utilidadNeta, 0, utilidadNetaAnt, true),
+    linea("Utilidad Neta", utilidadNeta, 0, utilidadNetaAnt, true),
   ];
 
   res.json({
