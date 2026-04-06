@@ -14,7 +14,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { Edit, Loader2, Plus, CheckCircle, Ban } from "lucide-react";
+import { Edit, Loader2, Plus, CheckCircle, Ban, Download } from "lucide-react";
+import { exportToCSV } from "@/lib/csv";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency, formatDate } from "@/lib/format";
 
@@ -153,7 +154,16 @@ export default function IngresosEgresos() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Registro de Ingresos y Egresos</h1>
-        <Button onClick={() => handleOpen()}><Plus className="mr-2 h-4 w-4" /> Nuevo Registro</Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => {
+            if (!registros) return;
+            exportToCSV("ingresos_egresos.csv",
+              ["Fecha", "Clasificacion", "Tipo", "Categoria", "Valor USD", "Condicion Pago", "Estado"],
+              registros.map((r: any) => [r.fecha, r.clasificacionNombre || "", r.tipoNombre || "", r.categoriaNombre || "", r.valorUsd, r.condicionPago, r.estado])
+            );
+          }}><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
+          <Button onClick={() => handleOpen()}><Plus className="mr-2 h-4 w-4" /> Nuevo Registro</Button>
+        </div>
       </div>
 
       <div className="flex items-center gap-4">

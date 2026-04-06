@@ -2,9 +2,13 @@ import { useState } from "react";
 import { useGetReportePyG } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PeriodSelector } from "@/components/ui/period-selector";
+import { Button } from "@/components/ui/button";
 import { formatCurrency, formatPercent } from "@/lib/format";
-import { Loader2 } from "lucide-react";
+import { Loader2, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { exportToCSV } from "@/lib/csv";
+
+const SUBTOTALES = ["Ventas Netas", "Margen Bruto", "EBITDA", "Utilidad Neta"];
 
 export default function ReportePyG() {
   const [anio, setAnio] = useState(new Date().getFullYear());
@@ -17,10 +21,7 @@ export default function ReportePyG() {
 
   const renderVariance = (value: number, pct?: number | null, isFavorable?: boolean | null) => {
     if (!value) return <span className="text-muted-foreground">-</span>;
-    
-    // Fallback if isFavorable not explicitly provided: assume positive is good for PyG general
     const favorable = isFavorable !== undefined && isFavorable !== null ? isFavorable : value >= 0;
-    
     return (
       <div className="flex items-center justify-end gap-2">
         <span className={favorable ? "text-green-600" : "text-red-600"}>
@@ -32,11 +33,25 @@ export default function ReportePyG() {
     );
   };
 
+  const handleExport = () => {
+    if (!reporte) return;
+    exportToCSV(
+      `pyg_${anio}_${String(mes).padStart(2, "0")}.csv`,
+      ["Concepto", "Actual", "Presupuesto", "Variacion", "Anio Anterior", "Var vs Anio Anterior"],
+      reporte.lineas.map(l => [l.concepto, l.actual, l.presupuesto, l.variacionAbsoluta, l.anioAnterior, l.variacionVsAnioAnterior])
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Estado de Resultados (P&G)</h1>
-        <PeriodSelector anio={anio} mes={mes} onChange={(a, m) => { setAnio(a); if(m) setMes(m); }} showMes={true} />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleExport} disabled={!reporte}>
+            <Download className="h-4 w-4 mr-2" />Exportar CSV
+          </Button>
+          <PeriodSelector anio={anio} mes={mes} onChange={(a, m) => { setAnio(a); if (m) setMes(m); }} showMes={true} />
+        </div>
       </div>
 
       <div className="rounded-md border bg-card">
@@ -46,9 +61,9 @@ export default function ReportePyG() {
               <TableHead className="w-[300px]">Concepto</TableHead>
               <TableHead className="text-right">Actual</TableHead>
               <TableHead className="text-right">Presupuesto</TableHead>
-              <TableHead className="text-right">Variación</TableHead>
-              <TableHead className="text-right">Año Anterior</TableHead>
-              <TableHead className="text-right">Var. Vs Año Ant.</TableHead>
+              <TableHead className="text-right">Variacion</TableHead>
+              <TableHead className="text-right">Anio Anterior</TableHead>
+              <TableHead className="text-right">Var. Vs Anio Ant.</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -59,15 +74,33 @@ export default function ReportePyG() {
             ) : (
               <>
                 {reporte.lineas.map((linea, i) => {
-                  const isHeader = ["Ventas Netas", "Margen Bruto", "EBITDA", "Utilidad Neta"].includes(linea.concepto);
+                  const isSubtotal = SUBTOTALES.includes(linea.concepto);
                   return (
-                    <TableRow key={i} className={isHeader ? "bg-muted/50 font-semibold" : ""}>
-                      <TableCell className={isHeader ? "pl-4" : "pl-8 text-muted-foreground"}>{linea.concepto}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(linea.actual)}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(linea.presupuesto)}</TableCell>
-                      <TableCell className="text-right">{renderVariance(linea.variacionAbsoluta, linea.variacionPct, linea.esFavorable)}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(linea.anioAnterior)}</TableCell>
-                      <TableCell className="text-right">{renderVariance(linea.variacionVsAnioAnterior, linea.variacionPctAnioAnterior, linea.esFavorable)}</TableCell>
+                    <TableRow
+                      key={i}
+                      className={cn(
+                        isSubtotal ? "bg-muted/50" : "",
+                        linea.concepto === "Utilidad Neta" ? "bg-primary/10" : ""
+                      )}
+                    >
+                      <TableCell className={cn(isSubtotal ? "pl-4 font-bold" : "pl-8 text-muted-foreground")}>
+                        {linea.concepto}
+                      </TableCell>
+                      <TableCell className={cn("text-right", isSubtotal ? "font-bold" : "")}>
+                        {formatCurrency(linea.actual)}
+                      </TableCell>
+                      <TableCell className={cn("text-right", isSubtotal ? "font-bold" : "")}>
+                        {formatCurrency(linea.presupuesto)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {renderVariance(linea.variacionAbsoluta, linea.variacionPct, linea.esFavorable)}
+                      </TableCell>
+                      <TableCell className={cn("text-right", isSubtotal ? "font-bold" : "")}>
+                        {formatCurrency(linea.anioAnterior)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {renderVariance(linea.variacionVsAnioAnterior, linea.variacionPctAnioAnterior, linea.esFavorable)}
+                      </TableCell>
                     </TableRow>
                   );
                 })}

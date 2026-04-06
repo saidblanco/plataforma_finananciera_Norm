@@ -11,7 +11,6 @@ import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Usuarios from "@/pages/usuarios";
-import Clientes from "@/pages/clientes";
 import Ventas from "@/pages/ventas";
 import CumplimientoVentas from "@/pages/cumplimiento-ventas";
 import IngresosEgresos from "@/pages/ingresos-egresos";
@@ -19,9 +18,12 @@ import CobrosPagos from "@/pages/cobros-pagos";
 import CumplimientoCostos from "@/pages/cumplimiento-costos";
 import PyG from "@/pages/reporte-pyg";
 import Flujo from "@/pages/reporte-flujo";
-import Importar from "@/pages/importar";
 import Bitacora from "@/pages/bitacora";
 import Cierres from "@/pages/cierres";
+import CargasClientes from "@/pages/cargas-clientes";
+import CargasSoluciones from "@/pages/cargas-soluciones";
+import CargasPresupuestoVentas from "@/pages/cargas-presupuesto-ventas";
+import CargasPresupuestoCostos from "@/pages/cargas-presupuesto-costos";
 
 const ProtectedRoute = ({ component: Component, allowedRoles }: { component: any, allowedRoles?: string[] }) => {
   return (
@@ -46,20 +48,18 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
-      
+
       <Route path="/">
         <ProtectedRoute component={Dashboard} />
       </Route>
-      <Route path="/ventas/clientes">
-        <ProtectedRoute component={Clientes} />
-      </Route>
+
       <Route path="/ventas/ventas">
         <ProtectedRoute component={Ventas} />
       </Route>
       <Route path="/ventas/cumplimiento">
         <ProtectedRoute component={CumplimientoVentas} />
       </Route>
-      
+
       <Route path="/costos/ingresos-egresos">
         <ProtectedRoute component={IngresosEgresos} />
       </Route>
@@ -69,28 +69,37 @@ function Router() {
       <Route path="/costos/cumplimiento">
         <ProtectedRoute component={CumplimientoCostos} />
       </Route>
-      
+
       <Route path="/reportes/pyg">
         <ProtectedRoute component={PyG} allowedRoles={["EjecutivoFinanzas", "DireccionFinanzas", "Administrador"]} />
       </Route>
       <Route path="/reportes/flujo">
         <ProtectedRoute component={Flujo} allowedRoles={["EjecutivoFinanzas", "DireccionFinanzas", "Administrador"]} />
       </Route>
-      
-      <Route path="/cargas/importar">
-        <ProtectedRoute component={Importar} />
+
+      <Route path="/cargas/clientes">
+        <ProtectedRoute component={CargasClientes} />
+      </Route>
+      <Route path="/cargas/soluciones">
+        <ProtectedRoute component={CargasSoluciones} />
+      </Route>
+      <Route path="/cargas/presupuesto-ventas">
+        <ProtectedRoute component={CargasPresupuestoVentas} />
+      </Route>
+      <Route path="/cargas/presupuesto-costos">
+        <ProtectedRoute component={CargasPresupuestoCostos} />
       </Route>
       <Route path="/cargas/bitacora">
         <ProtectedRoute component={Bitacora} />
       </Route>
-      
+
       <Route path="/admin/usuarios">
         <ProtectedRoute component={Usuarios} allowedRoles={["Administrador"]} />
       </Route>
       <Route path="/configuracion/cierres">
         <ProtectedRoute component={Cierres} allowedRoles={["Administrador", "DireccionFinanzas"]} />
       </Route>
-      
+
       <Route component={NotFound} />
     </Switch>
   );

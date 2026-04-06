@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, ventasTable, ingresosEgresosTable, cuentasCobrarTable, cuentasPagarTable, clasificacionesTable, tiposFinancierosTable, categoriasTable, presupuestosVentasTable, presupuestosCostosTable } from "@workspace/db";
+import { db, ventasTable, ingresosEgresosTable, cuentasCobrarTable, cuentasPagarTable, clasificacionesTable, tiposFinancierosTable, categoriasTable, presupuestosVentasTable, presupuestosCostosTable, aplicacionesTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
 
@@ -156,51 +156,26 @@ router.get("/reportes/pyg", requireAuth, async (req, res): Promise<void> => {
 
 router.get("/reportes/flujo", requireAuth, async (req, res): Promise<void> => {
   const { anio, mes } = req.query as Record<string, string>;
-  if (!anio || !mes) {
-    res.status(400).json({ error: "Año y mes requeridos" });
-    return;
-  }
+  if (!anio || !mes) { res.status(400).json({ error: "Año y mes requeridos" }); return; }
   const anioNum = parseInt(anio, 10);
   const mesNum = parseInt(mes, 10);
 
-  // EBITDA from P&G calculation
-  const ventasBrutas = await getVentasAprobadas(anioNum, mesNum);
-  const egresos = await getEgresosPorTipo(anioNum, mesNum);
-  const sumByTipo = (data: typeof egresos, tipo: string) =>
-    data.filter(e => e.tipoNombre === tipo).reduce((a, e) => a + Number(e.total), 0);
-  const totalGastos = sumByTipo(egresos, "Propaganda y publicidad") + sumByTipo(egresos, "Renta y arrendamientos") +
-    sumByTipo(egresos, "Servicios y Suscripciones") + sumByTipo(egresos, "Personal") + sumByTipo(egresos, "Otros Gastos");
-  const ebitda = ventasBrutas - totalGastos;
+  const mesFilter = and(
+    sql`EXTRACT(YEAR FROM ${aplicacionesTable.fechaAplicacion}::date) = ${anioNum}`,
+    sql`EXTRACT(MONTH FROM ${aplicacionesTable.fechaAplicacion}::date) = ${mesNum}`,
+  );
 
-  // AR/AP balances
-  const [cxcActual] = await db.select({
-    total: sql<number>`COALESCE(SUM(${cuentasCobrarTable.saldoPendiente}::numeric), 0)`,
-  }).from(cuentasCobrarTable)
-    .where(and(
-      sql`EXTRACT(YEAR FROM ${cuentasCobrarTable.fechaVencimiento}::date) <= ${anioNum}`,
-      sql`EXTRACT(MONTH FROM ${cuentasCobrarTable.fechaVencimiento}::date) <= ${mesNum}`,
-    ));
+  // Cobros aplicados (real cash in)
+  const [cobrosRes] = await db.select({ total: sql<number>`COALESCE(SUM(${aplicacionesTable.montoAplicado}::numeric), 0)` })
+    .from(aplicacionesTable).where(and(eq(aplicacionesTable.tipo, "Cobro"), mesFilter));
+  const cobros = Number(cobrosRes?.total || 0);
 
-  const [cxpActual] = await db.select({
-    total: sql<number>`COALESCE(SUM(${cuentasPagarTable.saldoPendiente}::numeric), 0)`,
-  }).from(cuentasPagarTable)
-    .where(and(
-      sql`EXTRACT(YEAR FROM ${cuentasPagarTable.fechaVencimiento}::date) <= ${anioNum}`,
-      sql`EXTRACT(MONTH FROM ${cuentasPagarTable.fechaVencimiento}::date) <= ${mesNum}`,
-    ));
+  // Pagos aplicados (real cash out)
+  const [pagosRes] = await db.select({ total: sql<number>`COALESCE(SUM(${aplicacionesTable.montoAplicado}::numeric), 0)` })
+    .from(aplicacionesTable).where(and(eq(aplicacionesTable.tipo, "Pago"), mesFilter));
+  const pagos = Number(pagosRes?.total || 0);
 
-  const varCuentasCobrar = -(Number(cxcActual?.total || 0));
-  const varCuentasPagar = Number(cxpActual?.total || 0);
-  const varDiferidos = 0;
-
-  // CAPEX / Inversiones / Aportes / Deuda
-  const capex = sumByTipo(egresos, "CAPEX");
-  const inversionesFinancieras = sumByTipo(egresos, "Inversiones financieras");
-  const pagoDeuda = sumByTipo(egresos, "Pago de Deuda");
-  const interesesPagados = sumByTipo(egresos, "Intereses Pagados");
-  const dividendos = sumByTipo(egresos, "Dividendos");
-
-  // Ingresos
+  // Ingresos contado confirmados
   const ingresosRows = await db.select({
     tipoNombre: tiposFinancierosTable.nombre,
     total: sql<number>`COALESCE(SUM(${ingresosEgresosTable.valorUsd}::numeric), 0)`,
@@ -218,35 +193,73 @@ router.get("/reportes/flujo", requireAuth, async (req, res): Promise<void> => {
   const sumIngByTipo = (tipo: string) =>
     ingresosRows.filter(r => r.tipoNombre === tipo).reduce((a, r) => a + Number(r.total), 0);
 
+  // Egresos contado confirmados
+  const egresosRows = await getEgresosPorTipo(anioNum, mesNum);
+  const sumByTipo = (data: typeof egresosRows, tipo: string) =>
+    data.filter(e => e.tipoNombre === tipo).reduce((a, e) => a + Number(e.total), 0);
+
+  const [ingContadoRes] = await db.select({ total: sql<number>`COALESCE(SUM(${ingresosEgresosTable.valorUsd}::numeric), 0)` })
+    .from(ingresosEgresosTable)
+    .leftJoin(clasificacionesTable, eq(ingresosEgresosTable.clasificacionId, clasificacionesTable.id))
+    .where(and(
+      eq(clasificacionesTable.tipo, "Ingreso"),
+      eq(ingresosEgresosTable.condicionPago, "Contado"),
+      eq(ingresosEgresosTable.estado, "Confirmado"),
+      sql`EXTRACT(YEAR FROM ${ingresosEgresosTable.fecha}::date) = ${anioNum}`,
+      sql`EXTRACT(MONTH FROM ${ingresosEgresosTable.fecha}::date) = ${mesNum}`,
+    ));
+  const ingresoContado = Number(ingContadoRes?.total || 0);
+
+  const [egContadoRes] = await db.select({ total: sql<number>`COALESCE(SUM(${ingresosEgresosTable.valorUsd}::numeric), 0)` })
+    .from(ingresosEgresosTable)
+    .leftJoin(clasificacionesTable, eq(ingresosEgresosTable.clasificacionId, clasificacionesTable.id))
+    .where(and(
+      eq(clasificacionesTable.tipo, "Egreso"),
+      eq(ingresosEgresosTable.condicionPago, "Contado"),
+      eq(ingresosEgresosTable.estado, "Confirmado"),
+      sql`EXTRACT(YEAR FROM ${ingresosEgresosTable.fecha}::date) = ${anioNum}`,
+      sql`EXTRACT(MONTH FROM ${ingresosEgresosTable.fecha}::date) = ${mesNum}`,
+    ));
+  const egresoContado = Number(egContadoRes?.total || 0);
+
   const aportesCapital = sumIngByTipo("Aportes de capital");
   const prestamosRecibidos = sumIngByTipo("Préstamos recibidos");
+  const capex = sumByTipo(egresosRows, "CAPEX");
+  const inversionesFinancieras = sumByTipo(egresosRows, "Inversiones financieras");
+  const pagoDeuda = sumByTipo(egresosRows, "Pago de Deuda");
+  const interesesPagados = sumByTipo(egresosRows, "Intereses Pagados");
+  const dividendos = sumByTipo(egresosRows, "Dividendos");
 
-  const cajaInicial = 0; // Future: carry from previous month
-  const flujoNeto = ebitda + varCuentasCobrar + varCuentasPagar + varDiferidos
-    - capex - inversionesFinancieras + aportesCapital + prestamosRecibidos
-    - pagoDeuda - interesesPagados - dividendos;
-  const cajaFinal = cajaInicial + flujoNeto;
+  const cajaInicial = 0;
+  const flujoOperativo = cobros + ingresoContado - pagos - egresoContado;
+  const flujoInversion = -capex - inversionesFinancieras;
+  const flujoFinanciamiento = aportesCapital + prestamosRecibidos - pagoDeuda - interesesPagados - dividendos;
+  const cajaFinal = cajaInicial + flujoOperativo + flujoInversion + flujoFinanciamiento;
 
   const lineas = [
-    { concepto: "EBITDA", valor: ebitda, esProyeccion: false },
-    { concepto: "(-/+) Variación cuentas por cobrar", valor: varCuentasCobrar, esProyeccion: false },
-    { concepto: "(-/+) Variación cuentas por pagar", valor: varCuentasPagar, esProyeccion: false },
-    { concepto: "(-/+) Variación diferidos / anticipos", valor: varDiferidos, esProyeccion: false },
-    { concepto: "(-) CAPEX", valor: -capex, esProyeccion: false },
-    { concepto: "(-) Inversiones financieras", valor: -inversionesFinancieras, esProyeccion: false },
-    { concepto: "(+) Aportes de capital", valor: aportesCapital, esProyeccion: false },
-    { concepto: "(+) Préstamos recibidos", valor: prestamosRecibidos, esProyeccion: false },
-    { concepto: "(-) Pago de deuda", valor: -pagoDeuda, esProyeccion: false },
-    { concepto: "(-) Intereses pagados", valor: -interesesPagados, esProyeccion: false },
-    { concepto: "(-) Dividendos", valor: -dividendos, esProyeccion: false },
-    { concepto: "(+) Caja Inicial", valor: cajaInicial, esProyeccion: false },
-    { concepto: "= Caja Final", valor: cajaFinal, esProyeccion: false },
+    { concepto: "(+) Cobros aplicados", valor: cobros, esSubtotal: false },
+    { concepto: "(+) Ingresos de contado", valor: ingresoContado, esSubtotal: false },
+    { concepto: "(-) Pagos aplicados", valor: -pagos, esSubtotal: false },
+    { concepto: "(-) Egresos de contado", valor: -egresoContado, esSubtotal: false },
+    { concepto: "= Flujo Operativo", valor: flujoOperativo, esSubtotal: true },
+    { concepto: "(-) CAPEX", valor: -capex, esSubtotal: false },
+    { concepto: "(-) Inversiones financieras", valor: -inversionesFinancieras, esSubtotal: false },
+    { concepto: "= Flujo de Inversión", valor: flujoInversion, esSubtotal: true },
+    { concepto: "(+) Aportes de capital", valor: aportesCapital, esSubtotal: false },
+    { concepto: "(+) Préstamos recibidos", valor: prestamosRecibidos, esSubtotal: false },
+    { concepto: "(-) Pago de deuda", valor: -pagoDeuda, esSubtotal: false },
+    { concepto: "(-) Intereses pagados", valor: -interesesPagados, esSubtotal: false },
+    { concepto: "(-) Dividendos", valor: -dividendos, esSubtotal: false },
+    { concepto: "= Flujo de Financiamiento", valor: flujoFinanciamiento, esSubtotal: true },
+    { concepto: "(+) Caja Inicial", valor: cajaInicial, esSubtotal: false },
+    { concepto: "= Caja Final", valor: cajaFinal, esSubtotal: true },
   ];
 
   res.json({
-    anio: anioNum, mes: mesNum, lineas, ebitda,
-    varCuentasCobrar, varCuentasPagar, varDiferidos,
-    capex, inversionesFinancieras, aportesCapital, prestamosRecibidos,
+    anio: anioNum, mes: mesNum, lineas,
+    cobros, pagos, ingresoContado, egresoContado,
+    flujoOperativo, flujoInversion, flujoFinanciamiento,
+    aportesCapital, prestamosRecibidos, capex, inversionesFinancieras,
     pagoDeuda, interesesPagados, dividendos, cajaInicial, cajaFinal,
   });
 });

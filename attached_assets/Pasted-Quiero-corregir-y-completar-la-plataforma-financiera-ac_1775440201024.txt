@@ -1,0 +1,184 @@
+Quiero corregir y completar la plataforma financiera actual. Necesito que hagas cambios funcionales reales en backend y frontend, no solo ajustes visuales.
+Antes de implementar, revisa el código existente y luego aplica estas reglas obligatorias.
+1. Corrección de la gráfica de P&G en el dashboard
+La gráfica mensual de P&G / EBIT en el dashboard no debe mostrar la serie “Proyectado”.
+Regla correcta
+La gráfica debe mostrar únicamente:
+Ejecutado
+Presupuesto
+Año anterior
+Cambios requeridos
+Ajustar el endpoint/backend que alimenta la gráfica
+Ajustar el componente frontend de la gráfica
+Eliminar por completo la serie “Proyectado” de esta visualización
+Verificar que presupuesto y año anterior se calculen y muestren correctamente por mes
+2. Corrección de la gráfica de Flujo de Caja en el dashboard
+La gráfica mensual de flujo de caja sí debe mostrar proyectado.
+Regla correcta
+La gráfica debe mostrar:
+Ejecutado
+Proyectado
+Año anterior
+Lógica obligatoria
+El flujo de caja no puede calcularse usando EBITDA como proxy de caja.
+Tampoco puede calcularse usando ventas aprobadas como si fueran caja.
+El flujo ejecutado debe calcularse con base en:
+cobros realmente aplicados
+pagos realmente aplicados
+ingresos de contado
+egresos de contado
+aportes de capital
+préstamos recibidos
+pago de deuda
+intereses pagados
+dividendos
+CAPEX
+inversiones financieras
+El flujo proyectado debe calcularse con base en:
+vencimientos futuros de cuentas por cobrar
+vencimientos futuros de cuentas por pagar
+cuotas futuras generadas por operaciones diferidas
+ingresos/egresos diferidos no ejecutados
+El año anterior
+debe compararse por mes contra el mismo mes del año anterior si hay datos disponibles
+Cambios requeridos
+Rehacer la lógica del endpoint/backend de flujo mensual
+Ajustar frontend para consumir la nueva estructura
+Asegurar consistencia entre dashboard y reporte de flujo
+3. Corrección del módulo de cargas CSV para perfil Administrador
+Actualmente el preview o el acceso al módulo de carga CSV presenta error al ingresar con el perfil Administrador.
+Acción requerida
+Revisar por qué ocurre el error
+Corregir el problema en rutas, permisos, hooks, componentes y backend si aplica
+Confirmar que el perfil Administrador pueda:
+entrar al módulo
+ver formularios de importación
+cargar archivos
+previsualizar resultados
+ejecutar la importación
+ver bitácora
+No quiero una restricción artificial al administrador.
+4. Importaciones masivas: agregar modo reemplazo y modo acumulativo
+Quiero que el módulo de importaciones permita al usuario elegir explícitamente entre dos modos:
+Modo reemplazo
+Modo acumulativo
+Esto debe aparecer de forma clara en la UI antes de ejecutar la importación.
+4.1 Modo reemplazo
+Cuando el usuario seleccione Modo reemplazo, el sistema debe:
+mostrar una advertencia clara de que se eliminará la información existente del mismo tipo antes de importar la nueva
+pedir confirmación explícita
+borrar la información anterior del mismo tipo de carga
+luego importar el nuevo archivo
+registrar en bitácora que la importación fue en modo reemplazo
+4.2 Modo acumulativo
+Cuando el usuario seleccione Modo acumulativo, el sistema debe:
+conservar la información existente
+agregar nuevos registros válidos
+evitar duplicados cuando aplique
+registrar en bitácora que la importación fue en modo acumulativo
+4.3 Tipos de carga a los que debe aplicar
+Implementar esta lógica al menos para:
+Clientes
+Ventas
+Ingresos / Egresos
+Presupuestos de ventas
+Presupuestos de costos y gastos
+Aplicaciones de cobros / pagos
+4.4 Regla especial para cobros/pagos
+Para aplicaciones de cobros/pagos, si el usuario elige Modo reemplazo, mostrar una advertencia más fuerte porque puede alterar trazabilidad histórica.
+4.5 Bitácora
+La bitácora de importaciones debe guardar además:
+tipo de importación
+modo usado: reemplazo o acumulativo
+cantidad de registros eliminados, si aplica
+cantidad de registros creados
+cantidad de registros actualizados, si aplica
+errores detectados
+5. Las importaciones deben procesarse realmente
+No quiero que el sistema marque tipos de archivo como exitosos sin procesarlos de verdad.
+Acción requerida
+Implementar procesamiento real y validaciones por tipo de archivo para:
+Clientes
+Ventas
+Ingresos / Egresos
+Presupuestos de ventas
+Presupuestos de costos y gastos
+Aplicaciones de cobros / pagos
+Reglas mínimas
+validar columnas obligatorias
+validar catálogos maestros
+validar formato de fechas
+validar números
+validar relaciones entre campos dependientes
+rechazar filas inválidas
+mostrar errores fila por fila
+no importar filas incorrectas
+6. Exportación de información
+Quiero que la información registrada en la plataforma pueda descargarse.
+Prioridad mínima
+Implementar descarga en CSV para todas las tablas y reportes.
+Ideal
+Si es viable, agregar también exportación a Excel.
+Debe haber exportación al menos en:
+Clientes
+Ventas
+Ingresos / Egresos
+Cobros / Pagos
+Cuentas por cobrar
+Cuentas por pagar
+Cumplimiento a presupuesto de ventas
+Cumplimiento a presupuesto de costos y gastos
+P&G
+Flujo de caja
+Regla
+La exportación debe respetar los filtros aplicados en pantalla.
+7. Ajustes de consistencia entre flujo y caja
+Quiero que revises toda la lógica para asegurar que:
+una operación de contado impacte caja ejecutada en el periodo correcto
+una operación diferida genere cuotas y proyección futura
+un cobro reduzca cuentas por cobrar y aumente caja
+un pago reduzca cuentas por pagar y disminuya caja
+dashboard, reporte de flujo y tablas auxiliares usen la misma lógica de cálculo
+No quiero métricas inconsistentes entre pantallas.
+8. UX mínima requerida para importaciones
+En el módulo de importaciones, la interfaz debe mostrar claramente:
+selector del tipo de archivo a importar
+descarga de plantilla
+selector de archivo
+selector de modo:
+reemplazo
+acumulativo
+botón de vista previa
+tabla de preview
+resumen de validación
+botón de confirmar importación
+resultado final
+acceso a bitácora
+Si hay errores, deben mostrarse de forma legible.
+9. Entregable esperado
+No implementes todo de forma superficial.
+Quiero este orden de trabajo:
+Paso 1
+Muéstrame primero un plan técnico de cambios, indicando:
+qué backend cambiarás
+qué frontend cambiarás
+qué tablas o servicios ajustarás
+qué riesgos detectas
+Paso 2
+Implementa los cambios funcionales
+Paso 3
+Explícame:
+qué archivos modificaste
+qué lógica corregiste
+cómo probar cada ajuste
+qué quedó pendiente si algo no pudo completarse
+10. Regla final
+Prioriza:
+consistencia financiera
+trazabilidad
+permisos correctos
+importaciones confiables
+exportación usable
+dashboard coherente
+No hagas solo ajustes visuales.
+Haz cambios reales y verificables en la lógica del sistema.

@@ -115,8 +115,8 @@ export default function Dashboard() {
                     <YAxis tickFormatter={(val) => `$${val/1000}k`} />
                     <Tooltip formatter={(val: number) => formatCurrency(val)} />
                     <Bar dataKey="ejecutado" fill="hsl(var(--chart-1))" name="Ejecutado" />
-                    <Bar dataKey="proyectado" fill="hsl(var(--chart-2))" opacity={0.5} name="Proyectado" />
-                    <Line type="monotone" dataKey="presupuesto" stroke="hsl(var(--chart-3))" name="Presupuesto" />
+                    <Bar dataKey="anioAnterior" fill="hsl(var(--chart-2))" opacity={0.5} name="Anio anterior" />
+                    <Line type="monotone" dataKey="presupuesto" stroke="hsl(var(--chart-3))" strokeWidth={2} name="Presupuesto" />
                   </ComposedChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -134,7 +134,8 @@ export default function Dashboard() {
                     <YAxis tickFormatter={(val) => `$${val/1000}k`} />
                     <Tooltip formatter={(val: number) => formatCurrency(val)} />
                     <Bar dataKey="ejecutado" fill="hsl(var(--chart-4))" name="Ejecutado" />
-                    <Bar dataKey="proyectado" fill="hsl(var(--chart-5))" opacity={0.5} name="Proyectado" />
+                    <Bar dataKey="proyectado" fill="hsl(var(--chart-5))" opacity={0.7} name="Proyectado" />
+                    <Bar dataKey="anioAnterior" fill="hsl(var(--chart-2))" opacity={0.4} name="Anio anterior" />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

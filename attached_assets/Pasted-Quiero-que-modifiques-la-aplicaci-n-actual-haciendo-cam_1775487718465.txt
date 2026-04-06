@@ -1,0 +1,289 @@
+Quiero que modifiques la aplicación actual haciendo cambios reales en frontend, backend, base de datos y lógica de negocio. No hagas solo ajustes visuales. Antes de implementar, revisa la estructura actual y luego aplica exactamente estos cambios.
+1. Reestructuración del módulo de Cargas
+1.1 Alcance correcto del módulo de Cargas
+La sección Cargas debe usarse únicamente para información de largo plazo o de mantenimiento estructural, es decir, datos que normalmente se cargan de forma esporádica o una vez al año.
+La sección Cargas debe contener únicamente:
+Clientes
+Soluciones
+Presupuestos de ventas
+Presupuestos de costos y gastos
+Bitácora de cargas
+1.2 Lo que NO debe moverse a Cargas
+Los siguientes registros deben permanecer en sus módulos operativos actuales y no deben trasladarse a Cargas:
+Registro de ventas
+Registro de ingresos / egresos
+Aplicación de cobros / pagos
+Estos son procesos operativos del día a día y deben seguir en:
+Ventas
+Costos y Gastos
+1.3 Maestro de clientes
+El módulo Maestro de clientes no debe estar dentro de Ventas.
+Cambio obligatorio
+quitar Maestro de clientes de Ventas
+mover Maestro de clientes a Cargas
+1.4 Soluciones
+La entidad Soluciones también debe administrarse desde Cargas.
+Requerimiento
+ya no manejar soluciones solo como catálogo fijo
+deben poder cargarse y mantenerse desde la sección Cargas
+deben poder activarse/inactivarse
+deben usarse en ventas como entidad maestra persistente
+2. Modalidades dentro de la sección Cargas
+2.1 La sección Cargas debe ofrecer dos modalidades
+Para cada entidad de largo plazo, la UI debe permitir:
+Carga individual
+Carga masiva
+2.2 Esto aplica únicamente a:
+Clientes
+Soluciones
+Presupuestos de ventas
+Presupuestos de costos y gastos
+2.3 No aplicar carga individual/masiva desde esta sección a:
+Ventas
+Ingresos / egresos
+Cobros / pagos
+Esos registros se siguen capturando desde sus módulos operativos.
+3. Flujo funcional de la sección Cargas
+3.1 Para Clientes y Soluciones
+La pantalla debe permitir:
+seleccionar entidad: Clientes o Soluciones
+seleccionar modalidad:
+carga individual
+carga masiva
+Si es carga individual
+mostrar formulario manual
+Si es carga masiva
+permitir:
+descarga de plantilla CSV
+carga de archivo
+preview
+validación
+confirmación de importación
+3.2 Para Presupuestos
+La sección debe permitir cargar:
+Presupuesto de ventas
+Presupuesto de costos y gastos
+También con dos modalidades:
+carga individual
+carga masiva
+4. Modos de importación para cargas masivas
+En carga masiva debe existir selector obligatorio de modo:
+Modo reemplazo
+Modo acumulativo
+4.1 Modo reemplazo
+Cuando el usuario seleccione modo reemplazo:
+mostrar advertencia clara
+pedir confirmación explícita
+eliminar información previa del mismo tipo antes de importar
+registrar en bitácora:
+modo usado
+cantidad eliminada
+cantidad creada
+errores
+4.2 Modo acumulativo
+Cuando el usuario seleccione modo acumulativo:
+conservar información existente
+agregar nueva información válida
+evitar duplicados cuando aplique
+registrar en bitácora:
+modo usado
+creados
+actualizados
+rechazados
+4.3 Reglas por tipo
+Clientes
+soportar reemplazo y acumulativo
+Soluciones
+soportar reemplazo y acumulativo
+Presupuesto de ventas
+soportar reemplazo y acumulativo
+si es reemplazo, reemplazar por periodo/año según corresponda
+Presupuesto de costos y gastos
+soportar reemplazo y acumulativo
+si es reemplazo, reemplazar por periodo/año según corresponda
+5. Bitácora de cargas
+La bitácora debe registrar:
+usuario
+fecha y hora
+tipo de entidad cargada
+modalidad:
+individual
+masiva
+modo:
+reemplazo
+acumulativo
+nombre del archivo, si aplica
+registros leídos
+registros creados
+registros actualizados
+registros eliminados
+registros rechazados
+detalle de errores
+6. Corrección del dashboard de P&G
+6.1 Eliminar “Proyectado”
+La gráfica mensual de P&G / EBIT en dashboard no debe mostrar Proyectado.
+6.2 Series correctas
+Debe mostrar únicamente:
+Ejecutado
+Presupuesto
+Año anterior
+6.3 Acción requerida
+corregir endpoint/backend
+corregir componente frontend
+eliminar cualquier cálculo redundante de proyectado en esa gráfica
+7. Corrección del dashboard de Flujo de Caja
+7.1 Series correctas
+La gráfica de flujo de caja sí debe mostrar:
+Ejecutado
+Proyectado
+Año anterior
+7.2 Lógica obligatoria del flujo ejecutado
+Calcular con base en:
+cobros aplicados
+pagos aplicados
+ingresos de contado
+egresos de contado
+aportes de capital
+préstamos recibidos
+pago de deuda
+intereses pagados
+dividendos
+CAPEX
+inversiones financieras
+7.3 Lógica obligatoria del flujo proyectado
+Calcular con base en:
+vencimientos futuros de cuentas por cobrar
+vencimientos futuros de cuentas por pagar
+cuotas futuras de operaciones diferidas
+diferidos aún no ejecutados
+7.4 Prohibiciones
+no usar EBITDA como proxy de caja
+no usar ventas aprobadas como proxy de caja
+7.5 Consistencia
+La lógica del dashboard y del reporte de flujo debe ser la misma.
+8. Estados financieros: formato visual obligatorio
+8.1 P&G
+En el reporte P&G, las líneas de resultado deben ir en negritas y con el mismo formato visual de subtotal/resultado que actualmente tiene “Ventas Netas”.
+Aplicar este formato a:
+Ventas Netas
+Margen Bruto
+EBITDA
+Utilidad Neta
+8.2 Reporte de Flujo
+En el reporte de flujo, las líneas de resultado también deben ir en negritas y con el mismo patrón visual de subtotal/resultado.
+Aplicar este formato a:
+EBITDA
+Caja Final
+8.3 Requerimiento técnico UI
+usar estilos reutilizables
+no hardcodear estilos en cada fila
+centralizar el formato en componente o clase compartida
+mantener alineación uniforme de importes y etiquetas
+9. Exportación de información
+9.1 Exportación mínima obligatoria
+Agregar exportación en CSV para:
+Sección Cargas
+Clientes
+Soluciones
+Presupuesto de ventas
+Presupuesto de costos y gastos
+Módulos operativos
+Ventas
+Ingresos / egresos
+Cobros / pagos
+Cuentas por cobrar
+Cuentas por pagar
+Reportes
+P&G
+Flujo de caja
+9.2 Regla
+La exportación debe respetar filtros activos en pantalla.
+9.3 Excel
+Si es viable, agregar también exportación a Excel.
+Si no, implementar primero CSV en todo.
+10. Corrección del acceso al módulo de Cargas
+Actualmente hay error al entrar al módulo de carga CSV desde el perfil Administrador.
+Acción requerida
+revisar rutas frontend
+revisar permisos
+revisar hooks
+revisar componente de preview
+revisar endpoints backend
+corregir el bug para que Administrador pueda entrar y usar toda la sección de Cargas sin errores
+11. Importaciones reales, no simuladas
+No quiero que el backend marque cargas como exitosas sin procesarlas de verdad.
+Implementar procesamiento real para:
+Clientes
+Soluciones
+Presupuesto de ventas
+Presupuesto de costos y gastos
+Validaciones mínimas
+columnas obligatorias
+fechas válidas
+números válidos
+catálogos válidos
+relaciones válidas
+duplicados
+errores fila por fila
+12. Navegación esperada del sidebar
+Resumen
+Tablero de indicadores
+Ventas
+Registro de ventas
+Cumplimiento a presupuesto de ventas
+Costos y Gastos
+Registro de ingresos y egresos
+Aplicación de cobros y pagos
+Cumplimiento a presupuesto de COGS
+Reportes Financieros
+P&G
+Reporte de Flujo
+Cargas
+Clientes
+Soluciones
+Presupuesto de ventas
+Presupuesto de costos y gastos
+Bitácora de cargas
+Quitar Maestro de clientes de Ventas.
+13. Cambios de datos / backend
+13.1 Entidad de soluciones
+Si actualmente soluciones está como enum fijo o arreglo estático, migrarlo a tabla persistente en base de datos.
+13.2 Relación con ventas
+Ventas debe referenciar:
+cliente
+solución
+13.3 Presupuestos
+Asegurar tablas y lógica correctas para:
+presupuesto de ventas
+presupuesto de costos y gastos
+13.4 Migraciones
+Crear migraciones necesarias y actualizar seed si aplica.
+14. Entregable esperado
+Quiero que trabajes en este orden:
+Paso 1
+Muéstrame primero un plan técnico corto indicando:
+tablas que modificarás o crearás
+endpoints que cambiarás
+componentes frontend que cambiarás
+estrategia para mover Maestro de clientes a Cargas
+estrategia para Soluciones como entidad persistente
+estrategia para carga individual y masiva de Clientes, Soluciones y Presupuestos
+Paso 2
+Implementa los cambios
+Paso 3
+Entrégame un resumen con:
+archivos modificados
+lógica corregida
+cómo probar cada cambio
+pendientes, si existieran
+15. Regla final
+Prioriza:
+navegación clara
+lógica financiera correcta
+separación correcta entre operación diaria y cargas estructurales
+trazabilidad
+importaciones confiables
+exportación usable
+consistencia visual en estados financieros
+No hagas cambios superficiales.
+Haz cambios reales y verificables en backend, frontend, base de datos y cálculos.

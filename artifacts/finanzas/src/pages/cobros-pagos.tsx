@@ -14,7 +14,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { DollarSign, Loader2 } from "lucide-react";
+import { DollarSign, Loader2, Download } from "lucide-react";
+import { exportToCSV } from "@/lib/csv";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -93,7 +94,15 @@ export default function CobrosPagos() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Aplicación de Cobros y Pagos</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Aplicacion de Cobros y Pagos</h1>
+        <Button variant="outline" onClick={() => {
+          const data = tab === "Cobro" ? cuentasCobrar : cuentasPagar;
+          if (!data) return;
+          exportToCSV(`${tab.toLowerCase()}s.csv`,
+            ["ID", "Cliente/Proveedor", "Fecha Vencimiento", "Monto Original", "Saldo Pendiente", "Estado"],
+            (data as any[]).map((c: any) => [c.id, c.clienteNombre || c.proveedorNombre || "", c.fechaVencimiento, c.montoOriginal, c.saldoPendiente, c.estado])
+          );
+        }}><Download className="mr-2 h-4 w-4" /> Exportar CSV</Button>
       </div>
 
       <div className="flex items-center gap-4 justify-between">
