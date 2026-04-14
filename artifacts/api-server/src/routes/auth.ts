@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db, usuariosTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
+import { logger } from "../lib/logger";
 
 const router = Router();
 
@@ -32,9 +33,17 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   req.session.userName = user.nombre;
 
   const { passwordHash: _ph, ...safeUser } = user;
-  res.json({
-    usuario: safeUser,
-    token: req.sessionID,
+  req.session.save((err) => {
+    if (err) {
+      logger.error({ err, sessionId: req.sessionID, userId: user.id }, "Failed to persist session during login");
+      res.status(500).json({ error: "No se pudo guardar la sesión" });
+      return;
+    }
+
+    res.json({
+      usuario: safeUser,
+      token: req.sessionID,
+    });
   });
 });
 

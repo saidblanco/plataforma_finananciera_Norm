@@ -47,7 +47,8 @@ export default function Login() {
     loginMutation.mutate(
       { data: values },
       {
-        onSuccess: () => {
+        onSuccess: (data) => {
+          queryClient.setQueryData(["/api/auth/me"], data.usuario);
           queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
           setLocation("/");
         },

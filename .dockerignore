@@ -1,0 +1,14 @@
+.git
+.gitignore
+.DS_Store
+node_modules
+**/node_modules
+dist
+**/dist
+.pnpm-store
+.turbo
+.cache
+coverage
+*.log
+.env
+.env.*
